@@ -1,0 +1,410 @@
+.bjj-game {
+  --map-accent: light-dark(#48745d, #a3c6ac);
+  --map-surface: light-dark(#fafaf7, #1a1c1b);
+  --map-position: light-dark(#fff, #242825);
+  --map-line: light-dark(#a9b7ad, #56675d);
+  font-size: 14px;
+  line-height: 1.4;
+  margin-block: 24px;
+}
+.bjj-map-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--map-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+}
+.bjj-map-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.bjj-map-caption > span:last-child {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 6px;
+}
+.bjj-map-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--map-accent);
+}
+.bjj-game button,
+.bjj-map-search input {
+  font: inherit;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 11px;
+}
+.bjj-game button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bjj-game button:hover {
+  background: var(--muted);
+}
+.bjj-game :is(button, input, a, summary):focus-visible,
+.bjj-map-viewport:focus-visible {
+  outline: 2px solid var(--map-accent);
+  outline-offset: 3px;
+}
+.bjj-map-search {
+  position: relative;
+  flex: 1;
+  min-width: 190px;
+  max-width: 360px;
+  margin-left: auto;
+}
+.bjj-map-search input {
+  width: 100%;
+  padding-inline: 12px;
+}
+.bjj-map-search ul {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px #0002;
+}
+.bjj-map-search li {
+  padding: 0;
+}
+.bjj-map-search li > button {
+  border: 0;
+  text-align: left;
+  width: 100%;
+  white-space: normal;
+}
+.bjj-map-search li:not(:has(button)) {
+  padding: 10px;
+  color: var(--muted-foreground);
+}
+.bjj-map-viewport {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  height: clamp(480px, 72svh, 850px);
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  touch-action: none;
+  cursor: grab;
+  background-color: var(--map-surface);
+  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.bjj-map-viewport.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.bjj-map-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.bjj-map-arrows {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.bjj-map-arrows > path {
+  fill: none;
+  stroke: var(--map-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.bjj-map-arrows marker path {
+  fill: var(--map-line);
+}
+.bjj-map-arrows > path.is-highlighted {
+  stroke: var(--map-accent);
+  stroke-width: 3;
+}
+.bjj-map-stage a {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  color: var(--foreground);
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.bjj-map-position {
+  padding: 16px 18px;
+  background: var(--map-position);
+  border: 1.5px solid var(--map-accent);
+  border-radius: 12px;
+  box-shadow: 0 5px 18px #0000000a;
+}
+.bjj-map-position-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.bjj-map-role {
+  color: var(--map-accent);
+}
+.bjj-map-position[data-role="bottom"] .bjj-map-role {
+  color: light-dark(#a6653c, #dfb18d);
+}
+.bjj-map-entry {
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.bjj-map-position-name {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding-right: 8px;
+  margin-bottom: 7px;
+}
+.bjj-map-position-goal {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bjj-map-note-arrow {
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  color: var(--muted-foreground);
+}
+.bjj-map-transition {
+  padding: 10px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 3px 12px #00000008;
+}
+.bjj-map-transition-name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 500;
+  min-height: 30px;
+}
+.bjj-map-transition-name > span {
+  color: var(--muted-foreground);
+}
+.bjj-map-preview-pair {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+.bjj-map-preview-pair > span:not(.bjj-map-pair-arrow) {
+  flex: 1;
+  min-width: 0;
+}
+.bjj-map-preview-pair img {
+  display: block;
+  width: 100%;
+  height: 65px;
+  object-fit: contain;
+  background: #edece6;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.bjj-map-preview-pair small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  margin-top: 3px;
+}
+.bjj-map-pair-arrow {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-top: -13px;
+}
+.bjj-map-transition-footer {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  margin-top: auto;
+}
+.bjj-map-stage a:hover,
+.bjj-map-stage a.is-selected {
+  outline: 2px solid var(--map-accent);
+  outline-offset: 3px;
+  box-shadow: 0 6px 20px #0002;
+}
+.bjj-map-controls {
+  position: absolute;
+  z-index: 4;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background);
+  box-shadow: 0 3px 12px #0001;
+  cursor: default;
+}
+.bjj-map-controls button {
+  padding: 7px 9px;
+  border: 0;
+}
+.bjj-map-controls output {
+  min-width: 43px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.bjj-map-bottom {
+  padding: 10px 2px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.bjj-map-bottom p {
+  margin: 0 0 4px;
+}
+.bjj-map-bottom [data-map-status] {
+  min-height: 16px;
+}
+.bjj-map-list {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 14px;
+}
+.bjj-map-list summary {
+  cursor: pointer;
+}
+.bjj-map-list section {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.bjj-map-list h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.bjj-map-list h2 small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.bjj-map-list p {
+  color: var(--muted-foreground);
+  margin-bottom: 8px;
+}
+.bjj-map-list ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.bjj-map-list li {
+  margin-block: 7px;
+}
+.bjj-map-list a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bjj-map-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.bjj-game:fullscreen,
+.bjj-game.is-expanded {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  margin: 0;
+  background: var(--background);
+}
+.bjj-game.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.bjj-game:fullscreen .bjj-map-viewport,
+.bjj-game.is-expanded .bjj-map-viewport {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+.bjj-game:fullscreen .bjj-map-list,
+.bjj-game.is-expanded .bjj-map-list {
+  display: none;
+}
+@media (max-width: 700px) {
+  .bjj-map-caption {
+    width: 100%;
+  }
+  .bjj-map-search {
+    margin-left: 0;
+    max-width: none;
+  }
+  .bjj-map-viewport {
+    height: 68svh;
+    min-height: 450px;
+  }
+  .bjj-map-toolbar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .bjj-map-controls {
+    bottom: 12px;
+    left: 10px;
+    right: 10px;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    font-size: 11px;
+  }
+  .bjj-map-controls button {
+    padding: 8px 7px;
+  }
+  .bjj-map-controls output {
+    min-width: 35px;
+  }
+
+  .bjj-game:fullscreen,
+  .bjj-game.is-expanded {
+    padding: 8px;
+  }
+}

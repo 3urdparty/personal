@@ -1,0 +1,203 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import AttachmentVideo from "@/components/AttachmentVideo.astro"
+import GameLinks from "@/components/bjj/GameLinks.astro"
+import { previewId } from "@/lib/movement/preview-id"
+import { withBase } from "@/utils/path"
+import BJJPlayer from "@/components/movement/Player.astro"
+import { getBJJMove } from "@/data/bjj"
+import SubjectCard from "@/components/SubjectCard.astro"
+import TableOfContents from "@/components/TableOfContents.astro"
+import {
+  getAllSubjectEntries,
+  getSubjectBySlug,
+  getSubjectEntrySlug,
+  getSubjectDescription,
+  getSubjectNotes,
+  getSubjectPath,
+  getSubjectSlug,
+  getSubjectTitle,
+  isSubjectIndex,
+  type SubjectEntry,
+} from "@/data/subject"
+import Layout from "@/layouts/Layout.astro"
+import { render } from "astro:content"
+
+export async function getStaticPaths() {
+  const entries = await getAllSubjectEntries()
+  return entries
+    .filter((entry) => getSubjectEntrySlug(entry) !== "bjj")
+    .map((entry) => ({
+      params: { slug: getSubjectEntrySlug(entry) },
+      props: { entry },
+    }))
+}
+
+type Props = { entry: SubjectEntry }
+
+const { entry } = Astro.props
+const title = getSubjectTitle(entry)
+const description = getSubjectDescription(entry)
+const subjectSlug = getSubjectSlug(entry)
+const overview = isSubjectIndex(entry)
+  ? entry
+  : await getSubjectBySlug(subjectSlug)
+const notes = isSubjectIndex(entry) ? await getSubjectNotes(subjectSlug) : []
+const { Content, headings } = await render(entry)
+const bjjMove = entry.data.bjjMove ? getBJJMove(entry.data.bjjMove) : undefined
+const bjjPreview = subjectSlug === "bjj" ? entry.data.bjjPreview : undefined
+const bjjNotePath = entry.filePath?.split("/Wiki/BJJ/").at(-1)
+const previewUrl = (ref: Parameters<typeof previewId>[0]) =>
+  withBase(`/subjects/bjj/previews/${previewId(ref)}.svg`)
+const sections = [
+  {
+    label: title,
+    open: true,
+    headings: headings.filter(({ depth }) => depth >= 2 && depth <= 4),
+  },
+]
+const crumbs = isSubjectIndex(entry)
+  ? [{ label: title, href: getSubjectPath(entry) }]
+  : [
+      {
+        label: overview ? getSubjectTitle(overview) : subjectSlug,
+        href: overview ? getSubjectPath(overview) : `/subjects/${subjectSlug}/`,
+      },
+      { label: title, href: getSubjectPath(entry) },
+    ]
+---
+
+<Layout crumbs={crumbs}>
+  <MetaPage slot="head" title={title} description={description} />
+  {sections[0].headings.length > 0 && (
+    <TableOfContents slot="toc" title={title} sections={sections} />
+  )}
+  <article>
+    <header>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+      {entry.data.tags.length > 0 && (
+        <subject-tags>
+          {entry.data.tags.map((tag) => (
+            <span>{tag}</span>
+          ))}
+        </subject-tags>
+      )}
+    </header>
+    {bjjPreview && (
+      <figure class="bjj-note-diagrams">
+        <div>
+          <img
+            src={previewUrl(bjjPreview.start)}
+            alt="Setup or position; red is you, blue is your partner"
+            width="240"
+            height="156"
+          />
+          {bjjPreview.end && (
+            <>
+              <span aria-hidden="true">→</span>
+              <img
+                src={previewUrl(bjjPreview.end)}
+                alt="Finishing position; red is you, blue is your partner"
+                width="240"
+                height="156"
+              />
+            </>
+          )}
+        </div>
+        <figcaption>
+          Map diagram · red is you, blue is your partner
+          {bjjPreview.end && " · setup → finish"}
+        </figcaption>
+      </figure>
+    )}
+    <prose-content>
+      <Content components={{ AttachmentVideo }} />
+    </prose-content>
+    {subjectSlug === "bjj" && bjjNotePath && (
+      <GameLinks notePath={bjjNotePath} />
+    )}
+    {bjjMove && (
+      <section class="bjj-note-study" aria-label="BJJ movement study">
+        <BJJPlayer move={bjjMove} />
+      </section>
+    )}
+  </article>
+  {notes.length > 0 && (
+    <section class="notes">
+      <h2>Notes</h2>
+      <ul>
+        {notes.map((note) => (
+          <SubjectCard entry={note} />
+        ))}
+      </ul>
+    </section>
+  )}
+</Layout>
+
+<style>
+  .bjj-note-diagrams {
+    margin-block: var(--space-m);
+  }
+  .bjj-note-diagrams > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bjj-note-diagrams img {
+    min-width: 0;
+    width: 240px;
+    max-width: 45%;
+    height: auto;
+    border-radius: 10px;
+  }
+  .bjj-note-diagrams figcaption {
+    margin-top: 8px;
+    color: var(--muted-foreground);
+    font-size: var(--step--1);
+  }
+  header {
+    margin-block-end: var(--space-m);
+
+    h1 {
+      font-size: var(--step-3);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+    }
+
+    > p {
+      margin-block-start: var(--space-2xs);
+      color: var(--muted-foreground);
+    }
+  }
+
+  subject-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--muted-foreground);
+
+    span:not(:last-child)::after {
+      content: "·";
+      margin-inline-start: var(--space-3xs);
+    }
+  }
+
+  .notes {
+    margin-block-start: var(--space-xl);
+
+    h2 {
+      margin-block-end: var(--space-s);
+      font-size: var(--step-2);
+      font-weight: var(--font-weight-medium);
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-m);
+    }
+  }
+</style>

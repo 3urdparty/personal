@@ -1,5 +1,6 @@
 ---
 import Giscus from "@/components/Giscus.astro"
+import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import MetaPost from "@/components/MetaPost.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
@@ -35,8 +36,10 @@ const project = await getProjectBySlug(projectSlug)
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const authors = await getEntries(post.data.authors)
 const tags = getPostTags(post)
-const hasMermaid = (remarkPluginFrontmatter as { hasMermaid?: boolean }).hasMermaid
-const minutesRead = (remarkPluginFrontmatter as { minutesRead?: string }).minutesRead
+const hasMermaid = (remarkPluginFrontmatter as { hasMermaid?: boolean })
+  .hasMermaid
+const minutesRead = (remarkPluginFrontmatter as { minutesRead?: string })
+  .minutesRead
 const sections = [
   {
     label: post.data.title,
@@ -44,7 +47,9 @@ const sections = [
     headings: headings.filter(({ depth }) => depth >= 2 && depth <= 4),
   },
 ]
-const projectHref = project ? getProjectPath(project) : `/projects/${projectSlug}/`
+const projectHref = project
+  ? getProjectPath(project)
+  : `/projects/${projectSlug}/`
 ---
 
 <Layout
@@ -81,7 +86,7 @@ const projectHref = project ? getProjectPath(project) : `/projects/${projectSlug
         height={630}
       />
     )}
-    <prose-content><Content /></prose-content>
+    <prose-content><Content components={{ AttachmentVideo }} /></prose-content>
   </article>
   <Giscus />
 </Layout>

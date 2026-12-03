@@ -1,0 +1,116 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import MetaPage from "@/components/MetaPage.astro"
+import { bjjMoves } from "@/data/bjj"
+import { movementActors } from "@/lib/movement/types"
+import { withBase } from "@/utils/path"
+---
+
+<Layout crumbs={[{ label: "Movements", href: "/movements/" }]}>
+  <MetaPage
+    slot="head"
+    title="BJJ movement library"
+    description="Brazilian jiu-jitsu positions and techniques as movement walkthroughs."
+  />
+  <h1>BJJ movement library</h1>
+  <p>
+    Explore Brazilian jiu-jitsu positions and techniques. General exercises,
+    such as push-ups, remain available through the JSON API for the workout app.
+  </p>
+  <nav>
+    <a href={withBase("/subjects/bjj/editor/")}>BJJ pose editor</a>
+    <a href={withBase("/subjects/bjj/")}>BJJ game map</a>
+    <a href={withBase("/movements/api/v1/catalog.json")}>JSON catalogue</a>
+  </nav>
+  <label for="movement-search">Find an exercise or technique</label>
+  <input
+    id="movement-search"
+    type="search"
+    placeholder="Push-up, guard, sweep…"
+  />
+  <ul class="movement-catalog">
+    {bjjMoves.map((m) => (
+      <li
+        data-movement-card
+        data-search={(
+          m.title +
+          " " +
+          m.kind +
+          " " +
+          m.tags.join(" ")
+        ).toLowerCase()}
+      >
+        <a href={withBase(`/subjects/bjj/moves/${m.id}/`)}>{m.title}</a>
+        <small>
+          {m.kind} · {movementActors(m).length === 1 ? "Individual" : "Partner"}
+        </small>
+        <p>{m.description}</p>
+      </li>
+    ))}
+  </ul>
+</Layout>
+<script>
+  document
+    .querySelector<HTMLInputElement>("#movement-search")!
+    .addEventListener("input", (e) => {
+      const q = (e.target as HTMLInputElement).value.trim().toLowerCase()
+      document
+        .querySelectorAll<HTMLElement>("[data-movement-card]")
+        .forEach((card) => (card.hidden = !card.dataset.search!.includes(q)))
+    })
+</script>
+<style>
+  h1 {
+    font-size: var(--step-3);
+    line-height: 1.2;
+  }
+  p {
+    margin-block: 16px;
+    color: var(--muted-foreground);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-block: 24px;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  label {
+    display: block;
+    font-size: var(--step--1);
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+  .movement-catalog {
+    list-style: none;
+    padding: 0;
+    margin-block: 28px;
+  }
+  .movement-catalog li {
+    padding-block: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  li a {
+    display: block;
+    font-size: var(--step-1);
+  }
+  small {
+    display: block;
+    color: var(--muted-foreground);
+    margin-top: 6px;
+  }
+  li[hidden] {
+    display: none;
+  }
+</style>

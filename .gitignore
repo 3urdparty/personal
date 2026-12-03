@@ -9,3 +9,15 @@ pnpm-debug.log*
 .env.production
 .DS_Store
 .idea/
+
+# Private journal entries. These stay local and are never published.
+/content/Logs/
+/content/Journal/
+/content/Recordings/
+/content/Conflicts/
+/content/.Trash/
+
+# BJJ browser verification artifacts
+/test-results/
+/playwright-report/
+/artifacts/

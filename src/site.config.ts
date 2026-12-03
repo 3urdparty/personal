@@ -21,7 +21,8 @@ export const SITE = {
 } as const
 
 export const NAVIGATION = [
-  { href: "/posts", label: "Posts" },
+  { href: "/posts", label: "Blog" },
+  { href: "/subjects", label: "Wiki" },
   { href: "/projects", label: "Projects" },
   { href: "/publications", label: "Publications" },
   { href: "/credentials", label: "Credentials" },
@@ -81,7 +82,7 @@ export const ABOUT = {
   ],
   links: [
     { href: "/projects", label: "See my work" },
-    { href: "/posts", label: "Read my notes" },
+    { href: "/posts", label: "Read my blog" },
   ],
 } as const
 

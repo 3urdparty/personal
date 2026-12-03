@@ -1,0 +1,84 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import { movements } from "@/data/movements"
+import Layout from "@/layouts/Layout.astro"
+import "@/styles/movement.css"
+import { withBase } from "@/utils/path"
+---
+
+<Layout
+  crumbs={[
+    { label: "Movements", href: "/movements/" },
+    { label: "Pose editor", href: "/movements/editor/" },
+  ]}
+>
+  <MetaPage
+    slot="head"
+    title="Movement editor"
+    description="Record exercises and partner movements as portable JSON."
+    noindex
+  />
+  <article class="movement-study-page">
+    <header>
+      <h1>Movement editor</h1>
+      <p>
+        Pose each person, capture the changes, and describe what matters in each
+        step.
+      </p>
+    </header>
+    <p class="bjj-library-hint">
+      Positions are in metres; angles are in degrees. Drafts stay on this
+      device. Export JSON to save a study.
+    </p>
+    <div class="movement-example-picker">
+      <label for="movement-example">Start from a movement</label>
+      <select id="movement-example">
+        {movements.map((move) => (
+          <option value={move.id}>{move.title}</option>
+        ))}
+      </select>
+      <button id="movement-load-example">Load selected movement</button>
+    </div>
+    <div id="movement-editor-root" data-moves={JSON.stringify(movements)}></div>
+    <p class="bjj-library-hint">
+      To publish, add the exported file to <code>content/Movements/</code> and
+      rebuild this website.
+    </p>
+    <a href={withBase("/movements/")}>Back to movements</a>
+  </article>
+</Layout>
+
+<script>
+  import { createEditor } from "@/lib/movement/editor"
+  import type { MovementDocument } from "@/lib/movement/types"
+
+  const root = document.querySelector<HTMLElement>("#movement-editor-root")!
+  const moves = JSON.parse(root.dataset.moves!) as MovementDocument[]
+  const picker = document.querySelector<HTMLSelectElement>("#movement-example")!
+  const requested =
+    new URLSearchParams(location.search).get("movement") ??
+    new URLSearchParams(location.search).get("move")
+  if (requested && moves.some((move) => move.id === requested))
+    picker.value = requested
+  let editor = createEditor(
+    root,
+    moves.find((move) => move.id === picker.value)!,
+  )
+  document
+    .querySelector("#movement-load-example")!
+    .addEventListener("click", () => {
+      if (
+        !confirm(
+          "Replace the current browser draft with this study? Export first to keep your edits.",
+        )
+      )
+        return
+      editor.dispose()
+      localStorage.removeItem("movement.editor.v2")
+      editor = createEditor(
+        root,
+        moves.find((move) => move.id === picker.value)!,
+      )
+    })
+  window.addEventListener("pagehide", () => editor.dispose(), { once: true })
+</script>

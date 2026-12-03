@@ -10,9 +10,11 @@ const authors = (await getCollection("authors")).sort((a, b) =>
 ---
 
 <Layout>
-  <MetaPage slot="head" title="Authors" />
+  <MetaPage slot="head" title="People" />
   <ul>
-    {authors.map((author) => <AuthorCard author={author} />)}
+    {authors.map((author) => (
+      <AuthorCard author={author} />
+    ))}
   </ul>
 </Layout>
 

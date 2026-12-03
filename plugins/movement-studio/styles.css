@@ -1,0 +1,286 @@
+.movement-studio-root,
+.movement-studio-player-modal {
+  --movement-ink: var(--text-normal);
+  --movement-muted: var(--text-muted);
+  --movement-line: var(--background-modifier-border);
+  --movement-green: var(--interactive-accent);
+}
+
+.movement-studio-view {
+  padding: var(--size-4-4);
+  overflow: auto;
+}
+
+.movement-studio-root .movement-player,
+.movement-studio-root .movement-editor-pane,
+.movement-studio-root .movement-editor-timeline,
+.movement-studio-player-modal .movement-player {
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border-color: var(--background-modifier-border);
+}
+
+.movement-studio-root .movement-stage,
+.movement-studio-player-modal .movement-stage {
+  background: var(--background-secondary);
+}
+
+.movement-studio-root .movement-player button,
+.movement-studio-root .movement-player select,
+.movement-studio-root .movement-editor button,
+.movement-studio-root .movement-editor select,
+.movement-studio-root .movement-editor input,
+.movement-studio-root .movement-editor textarea,
+.movement-studio-player-modal .movement-player button,
+.movement-studio-player-modal .movement-player select {
+  color: var(--text-normal);
+  background: var(--background-primary);
+  border-color: var(--background-modifier-border);
+}
+
+.movement-studio-root .movement-player button:hover,
+.movement-studio-root .movement-editor button:hover,
+.movement-studio-root .movement-step-tabs button.active,
+.movement-studio-player-modal .movement-player button:hover {
+  background: var(--background-modifier-hover);
+}
+
+.movement-studio-root .movement-player [data-play],
+.movement-studio-root .movement-editor .movement-primary,
+.movement-studio-player-modal .movement-player [data-play] {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.movement-studio-root .movement-editor-status {
+  background: var(--background-secondary);
+}
+
+.movement-studio-root .movement-editor-pane {
+  max-height: calc(100vh - 130px);
+}
+
+.movement-studio-root .movement-editor [data-draft-state] {
+  color: var(--text-muted);
+}
+
+.movement-studio-embed {
+  display: block;
+  margin-block: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  background: var(--background-primary);
+  overflow: hidden;
+}
+
+.movement-studio-embed-header {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.movement-studio-embed-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-weight: var(--font-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.movement-studio-embed-actions {
+  display: flex;
+  gap: var(--size-4-1);
+}
+
+.movement-studio-embed-actions button {
+  padding: 4px 8px;
+  font-size: var(--font-ui-smaller);
+}
+
+.movement-studio-embed-body > .movement-player .movement-stage {
+  height: var(--movement-embed-height, 340px);
+  min-height: 220px;
+}
+
+.movement-studio-embed .movement-step-tabs {
+  display: none;
+}
+
+.movement-studio-embed .movement-instruction {
+  min-height: 0;
+  padding: var(--size-4-3);
+}
+
+.movement-studio-live-widget {
+  display: block;
+  width: 100%;
+}
+
+.movement-studio-canvas-content {
+  overflow: hidden;
+}
+
+.movement-studio-canvas-preview,
+.movement-studio-canvas-preview.movement-studio-embed {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.movement-studio-canvas-preview .movement-studio-embed-body {
+  min-height: 0;
+  overflow: auto;
+}
+
+.movement-studio-canvas-preview .movement-stage {
+  height: clamp(220px, var(--movement-embed-height, 340px), 55vh);
+}
+
+.movement-studio-canvas-node .canvas-node-label {
+  max-width: calc(100% - var(--size-4-4));
+}
+
+.canvas-node.movement-studio-gameplan-node,
+.movement-studio-gameplan-node .canvas-node-container,
+.movement-studio-gameplan-node .canvas-node-content {
+  border-radius: 50%;
+}
+
+.canvas-node.movement-studio-gameplan-node {
+  overflow: visible;
+  box-shadow: var(--shadow-s);
+}
+
+.movement-studio-gameplan-node .canvas-node-container,
+.movement-studio-gameplan-node .canvas-node-content {
+  overflow: hidden;
+}
+
+.movement-studio-gameplan-node .canvas-node-container {
+  position: relative;
+}
+
+.movement-studio-gameplan-node
+  .canvas-node-container
+  > :not(.movement-studio-gameplan-preview) {
+  display: none !important;
+}
+
+.movement-studio-gameplan-node .canvas-node-container > * {
+  visibility: hidden !important;
+}
+
+.movement-studio-gameplan-node .movement-studio-gameplan-preview,
+.movement-studio-gameplan-node .movement-studio-gameplan-preview * {
+  visibility: visible !important;
+}
+
+.movement-studio-gameplan-node .canvas-node-label {
+  display: none;
+}
+
+.movement-studio-gameplan-node .canvas-node-content,
+.movement-studio-gameplan-node .canvas-node-placeholder,
+.movement-studio-gameplan-node .file-embed {
+  display: none !important;
+}
+
+.movement-studio-gameplan-preview,
+.movement-studio-gameplan-thumbnail,
+.movement-studio-gameplan-image,
+.movement-studio-gameplan-image svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.movement-studio-gameplan-preview {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+}
+
+.movement-studio-gameplan-thumbnail {
+  cursor: pointer;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #edece6;
+}
+
+.movement-studio-gameplan-image svg {
+  transform: scale(1.2);
+}
+
+.movement-studio-gameplan-error {
+  display: grid;
+  place-items: center;
+  color: var(--text-error);
+  font-size: 2rem;
+}
+
+.movement-studio-inline-error,
+.movement-studio-mobile-note {
+  padding: var(--size-4-3);
+  color: var(--text-error);
+}
+
+.movement-studio-recovery-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  margin-bottom: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--color-yellow);
+  border-radius: var(--radius-m);
+  background: rgba(var(--color-yellow-rgb), 0.12);
+}
+
+.movement-studio-raw-recovery {
+  display: grid;
+  gap: var(--size-4-3);
+}
+
+.movement-studio-raw-recovery pre {
+  max-height: 180px;
+  overflow: auto;
+  color: var(--text-error);
+  white-space: pre-wrap;
+}
+
+.movement-studio-raw-recovery textarea {
+  width: 100%;
+  min-height: 55vh;
+  resize: vertical;
+  font-family: var(--font-monospace);
+}
+
+.movement-studio-raw-actions {
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.movement-studio-player-modal {
+  width: min(1100px, 92vw);
+}
+
+.movement-studio-player-modal .modal-content {
+  overflow: auto;
+}
+
+@media (max-width: 700px) {
+  .movement-studio-embed-body > .movement-player .movement-stage {
+    height: min(var(--movement-embed-height, 340px), 300px);
+  }
+
+  .movement-studio-embed .movement-camera label,
+  .movement-studio-embed .movement-transport label {
+    display: none;
+  }
+}

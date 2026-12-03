@@ -1,0 +1,48 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import SubjectCard from "@/components/SubjectCard.astro"
+import { getAllSubjects } from "@/data/subject"
+import Layout from "@/layouts/Layout.astro"
+
+const subjects = await getAllSubjects()
+---
+
+<Layout>
+  <MetaPage
+    slot="head"
+    title="Wiki"
+    description="Notes from the subjects I study and practise."
+  />
+  <header>
+    <h1>Wiki</h1>
+    <p>Notes from the subjects I study and practise.</p>
+  </header>
+  <ul>
+    {subjects.map((subject) => (
+      <SubjectCard entry={subject} />
+    ))}
+  </ul>
+</Layout>
+
+<style>
+  header {
+    margin-block-end: var(--space-l);
+
+    h1 {
+      font-size: var(--step-3);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+    }
+
+    p {
+      margin-block-start: var(--space-2xs);
+      color: var(--muted-foreground);
+    }
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+</style>

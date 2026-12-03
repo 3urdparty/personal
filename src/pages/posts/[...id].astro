@@ -6,6 +6,7 @@ import SeriesReader from "@/components/SeriesReader.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
 import Giscus from "@/components/Giscus.astro"
 import Mermaid from "@/components/Mermaid.astro"
+import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { getPostHref, getPostPath } from "@/data/post"
 import Layout from "@/layouts/Layout.astro"
 import { getPosts, getSubposts, pageTitle } from "@/lib/content"
@@ -20,7 +21,11 @@ export async function getStaticPaths() {
   return posts.flatMap((parent, i) => {
     const chain = [parent, ...(series.get(parent.id) ?? [])]
     return chain.map((post) => ({
-      params: { id: getPostPath(post).replace(/^\/posts\//, "").replace(/\/$/, "") },
+      params: {
+        id: getPostPath(post)
+          .replace(/^\/posts\//, "")
+          .replace(/\/$/, ""),
+      },
       props: { post, chain, prev: posts[i + 1], next: posts[i - 1] },
     }))
   })
@@ -144,7 +149,7 @@ if (post.id !== parent.id) {
           </post-banner>
         )}
         <prose-content>
-          <Content />
+          <Content components={{ AttachmentVideo }} />
         </prose-content>
       </article>
     ))}

@@ -14,15 +14,16 @@ import "@/styles/layout.css"
 import "@/styles/icon-button.css"
 import "@/styles/bar.css"
 import "@/styles/shape.css"
+import "@/styles/tailwind.css"
 
 import Footer from "@/components/Footer.astro"
 import MetaHead from "@/components/MetaHead.astro"
 import Sidebar from "@/components/Sidebar.astro"
 import { SITE } from "@/consts"
 
-type Props = { crumbs?: { label: string; href: string }[] }
+type Props = { crumbs?: { label: string; href: string }[]; wide?: boolean }
 
-const { crumbs } = Astro.props
+const { crumbs, wide = false } = Astro.props
 ---
 
 <html lang={SITE.locale} dir={SITE.dir}>
@@ -30,26 +31,39 @@ const { crumbs } = Astro.props
     <slot name="head" />
   </MetaHead>
   <body>
-    <page-grid>
+    <page-grid class:list={{ "wide-content": wide }}>
       <page-header>
         <page-nav>
-          <Sidebar crumbs={crumbs}
-            ><slot name="actions" slot="actions" /></Sidebar
-          >
+          <Sidebar crumbs={crumbs}>
+            <slot name="actions" slot="actions" />
+          </Sidebar>
         </page-nav>
         {Astro.slots.has("toc") && (
-            <page-toc><slot name="toc" /></page-toc>
-          )}
+          <page-toc>
+            <slot name="toc" />
+          </page-toc>
+        )}
       </page-header>
       <page-content>
-        <main><slot /></main>
-        <page-footer><Footer /></page-footer>
+        <main>
+          <slot />
+        </main>
+        <page-footer>
+          <Footer />
+        </page-footer>
       </page-content>
     </page-grid>
   </body>
 </html>
 
 <style>
+  .wide-content page-content {
+    grid-column: 3 / -1;
+    @media (width < 64rem) {
+      grid-column: 1 / -1;
+      max-inline-size: none;
+    }
+  }
   page-grid {
     position: relative;
     isolation: isolate;

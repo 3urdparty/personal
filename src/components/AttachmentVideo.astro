@@ -1,0 +1,35 @@
+---
+type Props = {
+  name: string
+  title?: string
+}
+
+const videos = import.meta.glob(
+  "../../content/Attachments/Media/*.{mov,MOV,mp4,MP4}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>
+
+const { name, title } = Astro.props
+const source = Object.entries(videos).find(([path]) =>
+  path.endsWith(`/${name}`),
+)
+const src = source?.[1]
+
+if (!src) throw new Error(`Attachment video not found: ${name}`)
+---
+
+<video controls preload="metadata" aria-label={title ?? name}>
+  <source src={src} />
+  Your browser does not support embedded video.
+</video>
+
+<style>
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-block: var(--space-m);
+    border-radius: var(--radius-md);
+    background: #000;
+  }
+</style>

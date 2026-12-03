@@ -1,0 +1,144 @@
+---
+import BJJPlayer from "@/components/movement/Player.astro"
+import { bjjCatalog, getBJJMove } from "@/data/bjj"
+import { withBase } from "@/utils/path"
+
+const initial = getBJJMove("closed-guard")
+const root = withBase("/subjects/bjj/")
+---
+
+<section class="bjj-library" data-bjj-library data-root={root}>
+  <div class="bjj-library-heading">
+    <label for="bjj-study">View a study</label>
+    <select id="bjj-study" data-study aria-label="Select BJJ study">
+      {bjjCatalog.map((entry) => (
+        <option value={entry.id} selected={entry.id === initial.id}>
+          {entry.title}
+        </option>
+      ))}
+    </select>
+  </div>
+  <BJJPlayer move={initial} />
+  <p class="bjj-library-hint">
+    Drag to orbit. Scroll or pinch to zoom. Gold markers show contacts and
+    grips.
+  </p>
+  <p data-load-status role="status" class="bjj-library-status"></p>
+  <div class="movement-study-actions">
+    <a data-open-study href={withBase(`/subjects/bjj/moves/${initial.id}/`)}>
+      Open the full study
+    </a>
+    <a
+      data-json
+      href={withBase(`/subjects/bjj/api/v1/moves/${initial.id}.json`)}
+      download={`${initial.id}.json`}
+    >
+      Download JSON
+    </a>
+    <a href={withBase("/subjects/bjj/editor/")}>Pose editor</a>
+  </div>
+  <div class="bjj-library-filters">
+    <input
+      type="search"
+      data-search
+      aria-label="Search BJJ studies"
+      placeholder="Search positions and techniques"
+    />
+    <label>
+      Show
+      <select data-filter aria-label="Filter BJJ studies">
+        <option value="all">All studies</option>
+        <option value="position">Positions</option>
+        <option value="technique">Techniques</option>
+        <option value="gi">Gi</option>
+        <option value="no-gi">No-gi</option>
+      </select>
+    </label>
+  </div>
+  <ul class="bjj-studies">
+    {bjjCatalog.map((entry) => (
+      <li
+        data-bjj-card
+        data-kind={entry.kind}
+        data-tags={entry.tags.join(" ")}
+        data-search={`${entry.title} ${entry.description} ${entry.tags.join(" ")}`.toLowerCase()}
+      >
+        <a href={withBase(`/subjects/bjj/${entry.page}`)}>{entry.title}</a>
+        <span>
+          {entry.kind === "position" ? "Position" : `${entry.stepCount} steps`}{" "}
+          ·{" "}
+          {entry.tags
+            .filter((tag) => ["gi", "no-gi"].includes(tag))
+            .join(" / ")}
+        </span>
+        <p>{entry.description}</p>
+      </li>
+    ))}
+  </ul>
+  <p data-empty hidden>
+    No studies match that search.
+  </p>
+</section>
+
+<script>
+  import { parseMovement } from "@/lib/movement/index"
+
+  for (const library of document.querySelectorAll<HTMLElement>(
+    "[data-bjj-library]",
+  )) {
+    const select = library.querySelector<HTMLSelectElement>("[data-study]")!
+    const search = library.querySelector<HTMLInputElement>("[data-search]")!
+    const filter = library.querySelector<HTMLSelectElement>("[data-filter]")!
+    const status = library.querySelector<HTMLElement>("[data-load-status]")!
+    const root = library.dataset.root!
+    const open = library.querySelector<HTMLAnchorElement>("[data-open-study]")!
+    const json = library.querySelector<HTMLAnchorElement>("[data-json]")!
+    let request: AbortController | undefined
+    select.addEventListener("change", async () => {
+      request?.abort()
+      request = new AbortController()
+      const signal = request.signal
+      const id = select.value
+      status.textContent = "Loading study…"
+      try {
+        const response = await fetch(`${root}api/v1/moves/${id}.json`, {
+          signal,
+        })
+        if (!response.ok) throw new Error("The study could not be downloaded.")
+        const move = parseMovement(await response.json())
+        if (signal.aborted) return
+        library
+          .querySelector("[data-movement-player]")!
+          .dispatchEvent(new CustomEvent("movement:load", { detail: move }))
+        open.href = `${root}moves/${id}/`
+        json.href = `${root}api/v1/moves/${id}.json`
+        json.download = `${id}.json`
+        status.textContent = ""
+      } catch (error) {
+        if (!signal.aborted)
+          status.textContent =
+            error instanceof Error ? error.message : String(error)
+      }
+    })
+    function filterStudies() {
+      let count = 0
+      for (const card of library.querySelectorAll<HTMLElement>(
+        "[data-bjj-card]",
+      )) {
+        const category = filter.value
+        const matches =
+          category === "all" ||
+          card.dataset.kind === category ||
+          card.dataset.tags!.split(" ").includes(category)
+        card.hidden =
+          !matches ||
+          !card.dataset.search!.includes(search.value.trim().toLowerCase())
+        if (!card.hidden) count++
+      }
+      library.querySelector<HTMLElement>("[data-empty]")!.hidden = count > 0
+    }
+    search.addEventListener("input", filterStudies)
+    filter.addEventListener("change", filterStudies)
+    window.addEventListener("pagehide", () => request?.abort(), { once: true })
+  }
+</script>

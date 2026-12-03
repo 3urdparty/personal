@@ -1,0 +1,10 @@
+{
+  "id": "movement-studio",
+  "name": "Movement Studio",
+  "version": "1.0.0",
+  "minAppVersion": "1.7.2",
+  "description": "Create, edit, play, and embed structured 3D movement studies.",
+  "author": "Mustafa Yousif",
+  "authorUrl": "https://github.com/3urdparty",
+  "isDesktopOnly": false
+}

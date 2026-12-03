@@ -114,9 +114,20 @@ const section = navigation.find(
 
     @media (width < 64rem) {
       flex: 1;
+      min-width: 0;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
+    }
+  }
+
+  nav {
+    min-width: 0;
+
+    @media (width < 64rem) {
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scrollbar-width: none;
     }
   }
 
@@ -153,6 +164,7 @@ const section = navigation.find(
 
     @media (width < 64rem) {
       flex-direction: row;
+      width: max-content;
       align-items: center;
       gap: var(--space-s);
 
@@ -170,6 +182,7 @@ const section = navigation.find(
 
   sidebar-toggle {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     margin-inline-start: -0.5rem;
 

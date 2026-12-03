@@ -1,0 +1,211 @@
+@import "../lib/movement/style.css";
+
+.movement-player,
+.movement-editor {
+  --movement-ink: var(--foreground);
+  --movement-muted: var(--muted-foreground);
+  --movement-line: var(--border);
+  --movement-green: var(--primary);
+  font-family: inherit;
+}
+.movement-player,
+.movement-editor-pane,
+.movement-editor-timeline {
+  background: var(--background);
+  border-radius: var(--radius-sm, 8px);
+}
+.movement-player button,
+.movement-player select,
+.movement-editor button,
+.movement-editor select,
+.movement-editor input,
+.movement-editor textarea {
+  background: var(--background);
+  color: var(--foreground);
+}
+.movement-player button:hover,
+.movement-editor button:hover,
+.movement-step-tabs button.active {
+  background: var(--muted);
+}
+.movement-player [data-play],
+.movement-editor .movement-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.movement-player [data-play]:hover,
+.movement-editor .movement-primary:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  opacity: 0.88;
+}
+.movement-player input[type="range"] {
+  padding: 0;
+  accent-color: var(--primary);
+}
+.movement-instruction h3 {
+  margin-block: 8px;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+}
+.movement-instruction p {
+  font-size: var(--step--1);
+}
+.movement-editor-status {
+  background: var(--muted);
+}
+.bjj-library {
+  margin-block: var(--space-m);
+}
+.bjj-library-heading,
+.bjj-library-filters,
+.bjj-example-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-block: var(--space-s);
+  font-size: var(--step--1);
+}
+.bjj-library select,
+.bjj-library input,
+.bjj-example-picker select,
+.bjj-example-picker button {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+.bjj-library-heading select {
+  flex: 1;
+}
+.bjj-library-filters input {
+  flex: 1;
+  min-width: 180px;
+}
+.bjj-library-filters label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bjj-library-hint,
+.bjj-library-status,
+.bjj-kind {
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  line-height: 1.6;
+}
+.bjj-library-status:empty {
+  display: none;
+}
+.movement-study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+  margin-block: var(--space-s);
+  font-size: var(--step--1);
+}
+.movement-study-actions a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.bjj-studies {
+  display: grid;
+  gap: var(--space-m);
+  padding: 0;
+  margin-block: var(--space-l);
+  list-style: none;
+}
+.bjj-studies li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block-end: var(--space-m);
+  border-block-end: 1px solid var(--border);
+}
+.bjj-studies [hidden] {
+  display: none;
+}
+.bjj-studies a {
+  font-size: var(--step-1);
+  font-weight: var(--font-weight-medium);
+}
+.bjj-studies span,
+.bjj-studies p {
+  font-size: var(--step--1);
+  color: var(--muted-foreground);
+}
+.movement-study-page > header {
+  margin-block-end: var(--space-m);
+}
+.movement-study-page > header h1 {
+  font-size: var(--step-3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+}
+.movement-study-page > header p {
+  color: var(--muted-foreground);
+  margin-block-start: var(--space-xs);
+}
+.bjj-written-steps h3 {
+  margin-block-end: var(--space-xs);
+}
+.bjj-written-steps li {
+  margin-block-end: var(--space-m);
+}
+.movement-study-page prose-content {
+  display: block;
+  margin-block: var(--space-l);
+}
+.movement-editor {
+  grid-template-columns: 1fr;
+}
+.movement-editor .movement-stage {
+  height: 400px;
+}
+.movement-editor-pane {
+  max-height: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.movement-editor-pane > h3,
+.movement-editor-pane > .movement-editor-axis {
+  grid-column: 1 / -1;
+}
+.movement-editor-pane > button {
+  min-width: 0;
+}
+.movement-editor-pane label {
+  font-size: 12px;
+}
+.movement-editor-timeline select {
+  min-width: 0;
+  width: 100%;
+}
+.bjj-note-study {
+  margin-block: var(--space-l);
+}
+@media (max-width: 560px) {
+  .movement-stage,
+  .movement-editor .movement-stage {
+    height: 320px;
+  }
+  .bjj-library-heading,
+  .bjj-example-picker {
+    align-items: stretch;
+  }
+  .bjj-library-heading select,
+  .bjj-example-picker select {
+    width: 100%;
+    flex-basis: 100%;
+  }
+  .movement-editor-pane {
+    grid-template-columns: 1fr;
+  }
+  .movement-study-actions {
+    gap: var(--space-xs) var(--space-s);
+  }
+}

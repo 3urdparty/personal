@@ -1,0 +1,45 @@
+---
+import Layout from "@/layouts/Layout.astro"
+import MetaPage from "@/components/MetaPage.astro"
+import BJJLibrary from "@/components/bjj/Library.astro"
+import { withBase } from "@/utils/path"
+---
+
+<Layout
+  crumbs={[
+    { label: "Brazilian Jiu-Jitsu", href: "/subjects/bjj/" },
+    { label: "Movement studies", href: "/subjects/bjj/studies/" },
+  ]}
+>
+  <MetaPage
+    slot="head"
+    title="BJJ movement studies"
+    description="Interactive red and blue movement studies, linked from my BJJ game."
+  />
+  <article>
+    <h1>Movement studies</h1>
+    <p>
+      <a href={withBase("/subjects/bjj/")}>Return to the game map</a>
+    </p>
+    <p>
+      Explore the positions from any angle, pause a transition, and step through
+      the details. Red and blue identify the two people throughout each study.
+    </p>
+    <BJJLibrary />
+  </article>
+</Layout>
+<style>
+  h1 {
+    font-size: var(--step-3);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+  }
+  p {
+    color: var(--muted-foreground);
+    margin-block: var(--space-s);
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

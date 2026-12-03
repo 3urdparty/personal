@@ -1,0 +1,59 @@
+name: Movement library and browser checks
+
+on:
+  pull_request:
+    paths:
+      - "content/subjects/bjj/**"
+      - "content/movements/**"
+      - "src/lib/movement/**"
+      - "src/components/bjj/**"
+      - "src/components/movement/**"
+      - "src/pages/subjects/**"
+      - "src/pages/movements/**"
+      - "src/data/bjj*"
+      - "src/data/movements.ts"
+      - "src/data/subject.ts"
+      - "src/plugins/bjj-note-links.ts"
+      - "src/styles/bjj*"
+      - "src/styles/movement.css"
+      - "src/layouts/Layout.astro"
+      - "src/content.config.ts"
+      - "tests/movement/**"
+      - "scripts/bjj/**"
+      - "scripts/check-movement-build.mjs"
+      - "playwright.movement.config.ts"
+      - "astro.config.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/movement-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Checkout publishing content
+        uses: ./.github/actions/checkout-vault-content
+        with:
+          token: ${{ secrets.VAULT_REPO_TOKEN || github.token }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+      - run: bun install --frozen-lockfile
+      - run: bun run test:movement
+      - run: bun run build
+      - run: bunx playwright install --with-deps chromium webkit
+      - run: bun run test:movement:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: movement-browser-results
+          path: test-results

@@ -1,6 +1,8 @@
 import { defineConfig } from "astro/config"
+import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import { satteri } from "@astrojs/markdown-satteri"
+import tailwindcss from "@tailwindcss/vite"
 import {
   blockExpressiveCode,
   inlineExpressiveCode,
@@ -12,7 +14,9 @@ import { headingNamespace } from "./src/lib/heading-namespace"
 import { headingAnchors } from "./src/lib/heading-anchors"
 import { rehypeBasePath } from "./src/plugins/rehype-base-path"
 import { rehypeTableScroll } from "./src/plugins/rehype-table-scroll"
+import { bjjNoteLinks } from "./src/plugins/bjj-note-links"
 import { remarkMermaid } from "./src/plugins/remark-mermaid"
+import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 
 const BASE_PATH = process.env.BASE_PATH || "/"
@@ -22,7 +26,13 @@ export default defineConfig({
   base: BASE_PATH,
   compressHTML: true,
   prefetch: { prefetchAll: true },
+  server: { host: "127.0.0.1", port: 4321 },
+  vite: {
+    plugins: [tailwindcss()],
+    server: { strictPort: true },
+  },
   integrations: [
+    mdx(),
     sitemap({
       filter: (page) =>
         !/\/posts\/[^/]+\/[^/]+\/?$/.test(page) &&
@@ -33,8 +43,9 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     processor: satteri({
-      features: { directive: true, math: true },
+      features: { directive: true, math: true, rawHtml: true },
       mdastPlugins: [
+        remarkObsidianAttachments,
         remarkMermaid,
         remarkReadingTime,
         calloutDirective,
@@ -45,6 +56,7 @@ export default defineConfig({
         externalLinks,
         blockExpressiveCode,
         rehypeTableScroll,
+        bjjNoteLinks(BASE_PATH),
         rehypeBasePath(BASE_PATH),
         headingNamespace,
         headingAnchors,

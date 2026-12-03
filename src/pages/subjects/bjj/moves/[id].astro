@@ -1,0 +1,71 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import BJJPlayer from "@/components/movement/Player.astro"
+import { bjjMoves } from "@/data/bjj"
+import Layout from "@/layouts/Layout.astro"
+import { withBase } from "@/utils/path"
+
+export function getStaticPaths() {
+  return bjjMoves.map((move) => ({ params: { id: move.id }, props: { move } }))
+}
+const { move } = Astro.props
+const crumbs = [
+  { label: "Brazilian Jiu-Jitsu", href: "/subjects/bjj/" },
+  { label: move.title, href: `/subjects/bjj/moves/${move.id}/` },
+]
+---
+
+<Layout crumbs={crumbs}>
+  <MetaPage slot="head" title={move.title} description={move.description} />
+  <article class="movement-study-page">
+    <header>
+      <h1>{move.title}</h1>
+      <p>{move.description}</p>
+      <p class="bjj-kind">
+        {move.kind === "position"
+          ? "Position study"
+          : `${move.steps.length} steps`}{" "}
+        · {move.tags.filter((tag) => ["gi", "no-gi"].includes(tag)).join(" / ")}
+      </p>
+    </header>
+    <BJJPlayer move={move} />
+    <div class="movement-study-actions">
+      <a href={withBase("/subjects/bjj/")}>Game map</a>
+      <a href={withBase("/subjects/bjj/studies/")}>All BJJ studies</a>
+      <a href={withBase(`/subjects/bjj/editor/?move=${move.id}`)}>
+        Edit this study
+      </a>
+      <a
+        href={withBase(`/subjects/bjj/api/v1/moves/${move.id}.json`)}
+        download={`${move.id}.json`}
+      >
+        Download JSON
+      </a>
+    </div>
+    <prose-content>
+      <h2>Walkthrough</h2>
+      <ol class="bjj-written-steps">
+        {move.steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.instruction}</p>
+          </li>
+        ))}
+      </ol>
+      <h2>Instructor references</h2>
+      <ul>
+        {move.sources.map((source) => (
+          <li>
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              {source.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p>
+        These poses are illustrative reconstructions; use the references and
+        your class notes to compare the technique details.
+      </p>
+    </prose-content>
+  </article>
+</Layout>

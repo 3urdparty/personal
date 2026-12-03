@@ -1,0 +1,32 @@
+name: Checkout vault content
+description: Check out the publishing vault and expose it as Astro's content root.
+
+inputs:
+  token:
+    description: A token with read access to 3urdparty/vault when the vault is private.
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout publishing vault
+      uses: actions/checkout@v7
+      with:
+        repository: 3urdparty/vault
+        path: .vault-content
+        token: ${{ inputs.token }}
+        lfs: true
+        persist-credentials: false
+
+    - name: Use vault as Astro content
+      shell: bash
+      run: |
+        for folder in People Blog Projects Wiki; do
+          if [[ ! -d ".vault-content/$folder" ]]; then
+            echo "The vault checkout is missing $folder/." >&2
+            exit 1
+          fi
+        done
+
+        rm -rf src/content
+        ln -s ../.vault-content src/content

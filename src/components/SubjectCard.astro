@@ -1,0 +1,59 @@
+---
+import {
+  getSubjectDescription,
+  getSubjectHref,
+  getSubjectTitle,
+  type SubjectEntry,
+} from "@/data/subject"
+
+type Props = { entry: SubjectEntry }
+
+const { entry } = Astro.props
+const { tags } = entry.data
+const title = getSubjectTitle(entry)
+const description = getSubjectDescription(entry)
+---
+
+<li>
+  <a href={getSubjectHref(entry)}>{title}</a>
+  {tags.length > 0 && (
+    <entry-tags>
+      {tags.map((tag) => (
+        <span>{tag}</span>
+      ))}
+    </entry-tags>
+  )}
+  {description && <p>{description}</p>}
+</li>
+
+<style>
+  li {
+    display: flex;
+    flex-direction: column;
+
+    > a {
+      width: fit-content;
+      font-size: var(--step-1);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+    }
+
+    entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs);
+      margin-block: var(--space-3xs);
+      font-size: var(--step--1);
+      color: var(--muted-foreground);
+
+      span:not(:last-child)::after {
+        content: "·";
+        margin-inline-start: var(--space-3xs);
+      }
+    }
+
+    p {
+      color: var(--muted-foreground);
+    }
+  }
+</style>

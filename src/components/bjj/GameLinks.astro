@@ -1,0 +1,91 @@
+---
+import { getBJJGame } from "@/data/bjj-game"
+const { notePath } = Astro.props as { notePath: string }
+const { plan } = await getBJJGame()
+const position = plan.positions.find((p) => p.notePath === notePath)
+const routes = plan.transitions.filter((e) => e.notePath === notePath)
+const outgoing = position
+  ? plan.transitions.filter((e) => e.from === position.id)
+  : []
+const incoming = position
+  ? plan.transitions.filter((e) => e.to === position.id)
+  : []
+const node = (id: string) => plan.positions.find((p) => p.id === id)!
+---
+
+{(position || routes.length > 0) && (
+  <nav class="bjj-game-connections" aria-label="Connections in my game">
+    {routes.length > 0 && (
+      <section>
+        <h2>Route in my game</h2>
+        <ul>
+          {routes.map((e) => (
+            <li>
+              <a href={node(e.from).noteUrl}>{node(e.from).title}</a> →{" "}
+              <a href={node(e.to).noteUrl}>{node(e.to).title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {position && (
+      <>
+        <section>
+          <h2>Outgoing options</h2>
+          {outgoing.length ? (
+            <ul>
+              {outgoing.map((e) => (
+                <li>
+                  <a href={e.noteUrl}>{e.title}</a> →{" "}
+                  <a href={node(e.to).noteUrl}>{node(e.to).title}</a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              Consolidate this position and record the next option from class.
+            </p>
+          )}
+        </section>
+        <section>
+          <h2>Arriving here</h2>
+          <ul>
+            {incoming.map((e) => (
+              <li>
+                <a href={node(e.from).noteUrl}>{node(e.from).title}</a> →{" "}
+                <a href={e.noteUrl}>{e.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </>
+    )}
+  </nav>
+)}
+<style>
+  nav {
+    border-block: 1px solid var(--border);
+    padding-block: var(--space-m);
+    margin-block: var(--space-l);
+    font-size: var(--step--1);
+  }
+  section + section {
+    margin-top: var(--space-m);
+  }
+  h2 {
+    font-size: var(--step-1);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--space-xs);
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1.2em;
+  }
+  li {
+    margin-block: var(--space-xs);
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

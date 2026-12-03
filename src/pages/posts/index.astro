@@ -8,9 +8,11 @@ const posts = await getPosts()
 ---
 
 <Layout>
-  <MetaPage slot="head" title="Posts" />
+  <MetaPage slot="head" title="Blog" />
   <ul>
-    {posts.map((post) => <BlogCard post={post} />)}
+    {posts.map((post) => (
+      <BlogCard post={post} />
+    ))}
   </ul>
 </Layout>
 

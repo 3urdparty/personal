@@ -5,8 +5,8 @@ import type { ImageMetadata } from "astro"
 
 const authors = defineCollection({
   loader: glob({
-    pattern: "**/[^_]*.md",
-    base: "./src/content/authors",
+    pattern: "3urdparty.md",
+    base: "./src/content/People",
   }),
   schema: z.object({
     name: z.string(),
@@ -18,11 +18,7 @@ const authors = defineCollection({
   }),
 })
 
-const postFields = ({
-  image,
-}: {
-  image: () => z.ZodType<ImageMetadata>
-}) =>
+const postFields = ({ image }: { image: () => z.ZodType<ImageMetadata> }) =>
   z.object({
     title: z.string(),
     description: z.string(),
@@ -48,23 +44,23 @@ const postFields = ({
 
 const post = defineCollection({
   loader: glob({
-    pattern: "**/[^_]*.{md,mdx}",
-    base: "./src/content/post",
+    pattern: ["**/[^_]*.{md,mdx}", "**/.{md,mdx}", "!sop.md"],
+    base: "./src/content/Blog",
   }),
   schema: postFields,
 })
 
 const project = defineCollection({
   loader: glob({
-    pattern: "*/index.{md,mdx}",
-    base: "./src/content/project",
+    pattern: ["*/*.{md,mdx}", "!*/logs/**", "!ProductivityOS/**"],
+    base: "./src/content/Projects",
   }),
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
-      description: z.string(),
+      title: z.string().default(""),
+      description: z.string().default(""),
       ignore: z.boolean().default(false),
-      draft: z.boolean().default(false),
+      draft: z.boolean().default(true),
       image: z.object({ alt: z.string(), src: image() }).optional(),
       links: z
         .object({ repository: z.url().optional(), website: z.url().optional() })
@@ -77,10 +73,68 @@ const project = defineCollection({
 
 const projectLog = defineCollection({
   loader: glob({
-    pattern: "*/logs/**/[^_]*.{md,mdx}",
-    base: "./src/content/project",
+    pattern: ["*/logs/**/[^_]*.{md,mdx}", "!Arach9/logs/log.mdx"],
+    base: "./src/content/Projects",
+    deferRender: true,
   }),
   schema: postFields,
 })
 
-export const collections = { authors, post, project, projectLog }
+const poseReference = z.object({
+  document: z.string(),
+  time: z.number().nonnegative(),
+  view: z.enum(["perspective", "front", "side", "top"]).optional(),
+  actor: z.enum(["red", "blue"]).optional(),
+})
+
+const subject = defineCollection({
+  loader: glob({
+    pattern: [
+      "**/*.{md,mdx}",
+      "!Wiki.md",
+      "!**/_*.{md,mdx}",
+      "!**/.*.{md,mdx}",
+    ],
+    base: "./src/content/Wiki",
+    generateId: ({ entry }) =>
+      entry
+        .replace(/\.(md|mdx)$/i, "")
+        .split("/")
+        .map((part) =>
+          part
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, ""),
+        )
+        .join("/"),
+  }),
+  schema: z.object({
+    title: z.string().default(""),
+    description: z.string().default(""),
+    order: z.number().default(999),
+    tags: z
+      .array(z.string())
+      .default([])
+      .transform((tags) => [...new Set(tags.map((tag) => tag.toLowerCase()))]),
+    bjjMove: z.string().optional(),
+    bjjRole: z.enum(["neutral", "top", "bottom"]).optional(),
+    bjjEntry: z.boolean().default(false),
+    bjjPreview: z
+      .object({
+        start: poseReference,
+        end: poseReference.optional(),
+      })
+      .optional(),
+    updatedDate: z.coerce.date().optional(),
+    ignore: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+})
+
+export const collections = {
+  authors,
+  post,
+  project,
+  projectLog,
+  subject,
+}

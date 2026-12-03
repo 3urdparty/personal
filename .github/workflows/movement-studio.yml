@@ -1,0 +1,72 @@
+name: Movement Studio
+
+on:
+  push:
+    branches: [main]
+    tags: ["movement-studio-v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Checkout publishing content
+        uses: ./.github/actions/checkout-vault-content
+        with:
+          token: ${{ secrets.VAULT_REPO_TOKEN || github.token }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Check plugin types
+        run: bun run plugin:check
+      - name: Build plugin
+        run: bun run plugin:build
+      - name: Test movement library
+        run: bun run test:movement
+      - name: Build Astro website
+        run: bun run build
+      - name: Package plugin
+        run: bun run plugin:package
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: movement-studio
+          path: |
+            artifacts/movement-studio-*.zip
+            plugins/movement-studio/dist/main.js
+            plugins/movement-studio/dist/manifest.json
+            plugins/movement-studio/dist/styles.css
+            plugins/movement-studio/dist/versions.json
+
+  release:
+    name: Publish tagged release
+    if: startsWith(github.ref, 'refs/tags/movement-studio-v')
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download plugin artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: movement-studio
+          path: release
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/artifacts/movement-studio-*.zip
+            release/plugins/movement-studio/dist/main.js
+            release/plugins/movement-studio/dist/manifest.json
+            release/plugins/movement-studio/dist/styles.css
+            release/plugins/movement-studio/dist/versions.json

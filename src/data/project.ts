@@ -3,7 +3,7 @@ import { withBase } from "@/utils/path"
 import { getCollection, type CollectionEntry } from "astro:content"
 
 export function getProjectSlug(project: CollectionEntry<"project">): string {
-  return project.id.replace(/\/index$/, "")
+  return project.id.split("/")[0] ?? project.id
 }
 
 export function getProjectPath(project: CollectionEntry<"project">): string {
@@ -17,10 +17,14 @@ export function getProjectHref(project: CollectionEntry<"project">): string {
 export async function getAllProjects(): Promise<CollectionEntry<"project">[]> {
   const projects = await getCollection(
     "project",
-    ({ data }) => !data.ignore && (!import.meta.env.PROD || !data.draft),
+    ({ data }) =>
+      Boolean(data.title.trim()) &&
+      !data.ignore &&
+      (!import.meta.env.PROD || !data.draft),
   )
   return projects.sort(
-    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+    (a, b) =>
+      a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
   )
 }
 
