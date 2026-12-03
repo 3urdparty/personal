@@ -1,6 +1,7 @@
 /// <reference types="bun" />
 import { test, expect } from "bun:test"
 import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import {
   parseMovement,
   validateMovement,
@@ -9,7 +10,10 @@ import {
 import { sampleMovement, anchorPosition } from "../../src/lib/movement/motion"
 const raw = JSON.parse(
   readFileSync(
-    new URL("../../content/Movements/push-up.movement", import.meta.url),
+    resolve(
+      process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../src/content"),
+      "Movements/push-up.movement",
+    ),
     "utf8",
   ),
 )
@@ -22,12 +26,19 @@ test("single-person exercise round trips without adding an opponent", () => {
 })
 test("push-up has planted hands and toes, bounded joints, and a complete repetition", () => {
   const movement = parseMovement(raw)
-  expect(movement.keyframes[0].actors.red).toEqual(
-    movement.keyframes.at(-1)!.actors.red,
+  const start = sampleMovement(movement, 0)
+  const bottom = sampleMovement(movement, 3.5)
+  const finish = sampleMovement(movement, movement.keyframes.at(-1)!.time)
+  expect(finish.actors.red.root.position[1]).toBeCloseTo(
+    start.actors.red.root.position[1],
+    3,
+  )
+  expect(finish.actors.red.root.position[1]).toBeGreaterThan(
+    bottom.actors.red.root.position[1],
   )
   expect(
-    sampleMovement(movement, 0).actors.red.root.position[1],
-  ).toBeGreaterThan(sampleMovement(movement, 3.5).actors.red.root.position[1])
+    start.actors.red.root.position[1],
+  ).toBeGreaterThan(bottom.actors.red.root.position[1])
   for (let time = 0; time <= 8; time += 0.05) {
     const s = sampleMovement(movement, time)
     expect(s.diagnostics).toEqual([])

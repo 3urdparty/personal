@@ -31,12 +31,12 @@ export const NAVIGATION = [
 export const SOCIALS: { href: string; label: string; icon: SvgComponent }[] = [
   { href: "https://github.com/3urdparty", label: "GitHub", icon: GitHub },
   {
-    href: "https://www.linkedin.com/in/mustafa-yousif-694080193/",
+    href: "https://www.linkedin.com/in/mustafa-yousif-elagib/",
     label: "LinkedIn",
     icon: LinkedIn,
   },
   {
-    href: "https://orcid.org/orcid-search/search?searchQuery=Mustafa%20Yousif%20Elagib",
+    href: "https://orcid.org/0009-0001-4720-4241",
     label: "ORCID",
     icon: Orcid,
   },

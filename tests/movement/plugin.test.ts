@@ -15,6 +15,7 @@ import {
 } from "../../src/lib/movement/validation"
 
 const root = resolve(import.meta.dir, "../..")
+const contentRoot = resolve(process.env.CONTENT_ROOT ?? resolve(root, "src/content"))
 
 describe("Movement Studio files", () => {
   test("creates a valid single-person movement document", () => {
@@ -33,14 +34,14 @@ describe("Movement Studio files", () => {
 
   test("all movement filenames match their document identifiers", () => {
     const directories = [
-      "content/Movements",
-      "content/Wiki/BJJ/moves",
-      "content/Wiki/BJJ/poses",
+      "Movements",
+      "Wiki/BJJ/moves",
+      "Wiki/BJJ/poses",
     ]
     const files = directories.flatMap((directory) =>
-      readdirSync(resolve(root, directory))
+      readdirSync(resolve(contentRoot, directory))
         .filter((file) => file.endsWith(".movement"))
-        .map((file) => resolve(root, directory, file)),
+        .map((file) => resolve(contentRoot, directory, file)),
     )
     expect(files).toHaveLength(13)
     for (const path of files) {
@@ -119,7 +120,7 @@ describe("Movement Studio files", () => {
 
   test("generated BJJ game-plan Canvas contains every position and move", () => {
     const canvas = JSON.parse(
-      readFileSync(resolve(root, "content/Wiki/BJJ/gameplan.canvas"), "utf8"),
+      readFileSync(resolve(contentRoot, "Wiki/BJJ/gameplan.canvas"), "utf8"),
     )
     expect(canvas.nodes).toHaveLength(36)
     expect(canvas.edges).toHaveLength(44)

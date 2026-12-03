@@ -21,7 +21,11 @@ const output = pathToFileURL(
   resolve(process.argv[3] ?? "test-results/bjj-review") + sep,
 )
 await mkdir(output, { recursive: true })
-const directory = new URL("../../content/Wiki/BJJ/moves/", import.meta.url)
+const contentRoot = resolve(
+  process.env.CONTENT_ROOT ??
+    resolve(fileURLToPath(new URL("../..", import.meta.url)), "src/content"),
+)
+const directory = pathToFileURL(resolve(contentRoot, "Wiki/BJJ/moves") + sep)
 const escape = (value) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 const browser = await chromium.launch({

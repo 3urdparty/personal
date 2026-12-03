@@ -8,7 +8,8 @@ import { layoutGamePlan } from "../../src/lib/movement/game-layout.ts"
 import { parseMovement } from "../../src/lib/movement/validation.ts"
 
 const repo = resolve(import.meta.dir, "../..")
-const bjj = resolve(repo, "content/Wiki/BJJ")
+const contentRoot = resolve(process.env.CONTENT_ROOT ?? resolve(repo, "src/content"))
+const bjj = resolve(contentRoot, "Wiki/BJJ")
 const sourcePath = resolve(repo, "src/data/bjj-game-plan.md")
 const outputPath = resolve(bjj, "gameplan.canvas")
 const diameter = 184

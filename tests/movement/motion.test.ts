@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync } from "node:fs"
+import { resolve } from "node:path"
 import {
   anchorPosition,
   durationOf,
@@ -15,11 +16,14 @@ import {
 } from "../../src/lib/movement/index.ts"
 import { EditorHistory } from "../../src/lib/movement/history.ts"
 import type { Quat } from "../../src/lib/movement/types.ts"
-const directory = new URL("../../src/content/Wiki/BJJ/moves/", import.meta.url)
+const contentRoot = resolve(
+  process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../src/content"),
+)
+const directory = resolve(contentRoot, "Wiki/BJJ/moves")
 const moves = readdirSync(directory)
   .filter((file) => file.endsWith(".movement"))
   .map((file) =>
-    parseMovement(JSON.parse(readFileSync(new URL(file, directory), "utf8"))),
+    parseMovement(JSON.parse(readFileSync(resolve(directory, file), "utf8"))),
   )
 const fixture = moves.find((move) => move.id === "scissor-sweep-gi")!
 test("all seven movement studies round trip without losing joints, contacts or notes", () => {
