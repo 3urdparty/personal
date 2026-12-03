@@ -120,7 +120,7 @@ describe("Movement Studio files", () => {
 
   test("generated BJJ game-plan Canvas contains every position and move", () => {
     const canvas = JSON.parse(
-      readFileSync(resolve(contentRoot, "Wiki/BJJ/gameplan.canvas"), "utf8"),
+      readFileSync(resolve(contentRoot, "Wiki/BJJ/Gameplan.canvas"), "utf8"),
     )
     expect(canvas.nodes).toHaveLength(36)
     expect(canvas.edges).toHaveLength(44)

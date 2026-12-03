@@ -11,7 +11,7 @@ const repo = resolve(import.meta.dir, "../..")
 const contentRoot = resolve(process.env.CONTENT_ROOT ?? resolve(repo, "src/content"))
 const bjj = resolve(contentRoot, "Wiki/BJJ")
 const sourcePath = resolve(repo, "src/data/bjj-game-plan.md")
-const outputPath = resolve(bjj, "gameplan.canvas")
+const outputPath = resolve(bjj, "Gameplan.canvas")
 const diameter = 184
 
 async function notesIn(directory: "positions" | "transitions") {
