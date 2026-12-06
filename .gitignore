@@ -21,3 +21,6 @@ pnpm-debug.log*
 /test-results/
 /playwright-report/
 /artifacts/
+
+# Local Obsidian vault checkout (CI clones the vault here)
+/.vault-content
