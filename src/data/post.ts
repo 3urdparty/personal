@@ -55,7 +55,7 @@ export async function getAllProjectLogs(): Promise<
       ({ data }) =>
         Boolean(data.title.trim()) &&
         !data.ignore &&
-        (!import.meta.env.PROD || !data.draft),
+        data.private === false,
     ),
   ])
   const visibleProjects = new Set(

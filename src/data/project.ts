@@ -20,7 +20,7 @@ export async function getAllProjects(): Promise<CollectionEntry<"project">[]> {
     ({ data }) =>
       Boolean(data.title.trim()) &&
       !data.ignore &&
-      (!import.meta.env.PROD || !data.draft),
+      data.private === false,
   )
   return projects.sort(
     (a, b) =>

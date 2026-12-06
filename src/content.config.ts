@@ -76,7 +76,7 @@ const project = defineCollection({
       title: z.string().default(""),
       description: z.string().default(""),
       ignore: z.boolean().default(false),
-      draft: z.boolean().default(true),
+      private: z.boolean().default(true),
       cover: image().nullable().optional(),
       cover_alt: z.string().optional(),
       links: z
