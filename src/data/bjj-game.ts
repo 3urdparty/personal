@@ -5,11 +5,14 @@ import { parseGamePlan, type GameNote } from "@/lib/movement/game-plan"
 import { layoutGamePlan } from "@/lib/movement/game-layout"
 import { parseMovement } from "@/lib/movement/validation"
 
-const fixtures = import.meta.glob("../content/Wiki/BJJ/poses/*.movement", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-})
+const fixtures = import.meta.glob(
+  "../../.vault-content/Wiki/BJJ/poses/*.movement",
+  {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  },
+)
 export const gameDocuments = Object.fromEntries([
   ...bjjMoves.map((move) => [`moves/${move.id}`, move] as const),
   ...Object.entries(fixtures).map(([path, value]) => {

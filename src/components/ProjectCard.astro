@@ -7,19 +7,19 @@ import type { CollectionEntry } from "astro:content"
 type Props = { project: CollectionEntry<"project"> }
 
 const { project } = Astro.props
-const { title, description, links, stack, image, status } = project.data
+const { title, description, links, stack, cover, cover_alt, status } = project.data
 const href = getProjectHref(project)
 const external = links.website ?? links.repository
 ---
 
 <li>
-  {image && (
+  {cover && (
       <a
         href={href}
         tabindex="-1"
         aria-hidden="true"
       >
-        <Image src={image.src} alt="" width={640} height={336} />
+        <Image src={cover} alt={cover_alt ?? ""} width={640} height={336} />
       </a>
     )}
   <entry-info>

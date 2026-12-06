@@ -2,11 +2,14 @@ import { createHash } from "node:crypto"
 import { durationOf, parseMovement } from "@/lib/movement/index"
 import type { CatalogEntry, MovementDocument } from "@/lib/movement/types"
 
-const documents = import.meta.glob("../content/Wiki/BJJ/moves/*.movement", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-})
+const documents = import.meta.glob(
+  "../../.vault-content/Wiki/BJJ/moves/*.movement",
+  {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  },
+)
 
 export const bjjMoves: MovementDocument[] = Object.entries(documents)
   .map(([path, value]) => {

@@ -1,5 +1,5 @@
 name: Checkout vault content
-description: Check out the publishing vault and expose it as Astro's content root.
+description: Check out the publishing vault.
 
 inputs:
   token:
@@ -18,7 +18,7 @@ runs:
         lfs: true
         persist-credentials: false
 
-    - name: Use vault as Astro content
+    - name: Validate vault structure
       shell: bash
       run: |
         for folder in People Blog Projects Wiki; do
@@ -27,6 +27,3 @@ runs:
             exit 1
           fi
         done
-
-        rm -rf src/content
-        ln -s ../.vault-content src/content

@@ -1,3 +1,4 @@
+import { resolve } from "node:path"
 import { defineConfig } from "astro/config"
 import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
@@ -18,6 +19,7 @@ import { bjjNoteLinks } from "./src/plugins/bjj-note-links"
 import { remarkMermaid } from "./src/plugins/remark-mermaid"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
+import { contentRoot } from "./src/lib/content-root"
 
 const BASE_PATH = process.env.BASE_PATH || "/"
 
@@ -29,6 +31,13 @@ export default defineConfig({
   server: { host: "127.0.0.1", port: 4321 },
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // Vault notes reference media as `Attachments/...` regardless of where
+      // the note lives, so resolve those paths from the vault root.
+      alias: {
+        Attachments: resolve(contentRoot, "Attachments"),
+      },
+    },
     server: { strictPort: true },
   },
   integrations: [

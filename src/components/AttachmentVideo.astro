@@ -5,7 +5,7 @@ type Props = {
 }
 
 const videos = import.meta.glob(
-  "../../content/Attachments/Media/*.{mov,MOV,mp4,MP4}",
+  "../../.vault-content/Attachments/Media/*.{mov,MOV,mp4,MP4}",
   { eager: true, query: "?url", import: "default" },
 ) as Record<string, string>
 

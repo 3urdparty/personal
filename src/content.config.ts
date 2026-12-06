@@ -3,10 +3,23 @@ import { defineCollection, reference } from "astro:content"
 import { z } from "astro/zod"
 import type { ImageMetadata } from "astro"
 
+import { resolve } from "node:path"
+
+import { contentRoot } from "./lib/content-root"
+
+// Resolve collection directories relative to the vault.
+const contentPath = {
+  people: resolve(contentRoot, "People"),
+  blog: resolve(contentRoot, "Blog"),
+  projects: resolve(contentRoot, "Projects"),
+  wiki: resolve(contentRoot, "Wiki"),
+}
+
+// Authors
 const authors = defineCollection({
   loader: glob({
     pattern: "3urdparty.md",
-    base: "./src/content/People",
+    base: contentPath.people,
   }),
   schema: z.object({
     name: z.string(),
@@ -18,6 +31,7 @@ const authors = defineCollection({
   }),
 })
 
+// Shared post fields
 const postFields = ({ image }: { image: () => z.ZodType<ImageMetadata> }) =>
   z.object({
     title: z.string(),
@@ -42,18 +56,20 @@ const postFields = ({ image }: { image: () => z.ZodType<ImageMetadata> }) =>
     draft: z.boolean().default(false),
   })
 
+// Blog posts
 const post = defineCollection({
   loader: glob({
     pattern: ["**/[^_]*.{md,mdx}", "**/.{md,mdx}", "!sop.md"],
-    base: "./src/content/Blog",
+    base: contentPath.blog,
   }),
   schema: postFields,
 })
 
+// Projects
 const project = defineCollection({
   loader: glob({
     pattern: ["*/*.{md,mdx}", "!*/logs/**", "!ProductivityOS/**"],
-    base: "./src/content/Projects",
+    base: contentPath.projects,
   }),
   schema: ({ image }) =>
     z.object({
@@ -61,9 +77,13 @@ const project = defineCollection({
       description: z.string().default(""),
       ignore: z.boolean().default(false),
       draft: z.boolean().default(true),
-      image: z.object({ alt: z.string(), src: image() }).optional(),
+      cover: image().nullable().optional(),
+      cover_alt: z.string().optional(),
       links: z
-        .object({ repository: z.url().optional(), website: z.url().optional() })
+        .object({
+          repository: z.url().optional(),
+          website: z.url().optional(),
+        })
         .default({}),
       order: z.number().default(999),
       stack: z.array(z.string()).default([]),
@@ -71,15 +91,17 @@ const project = defineCollection({
     }),
 })
 
+// Project logs
 const projectLog = defineCollection({
   loader: glob({
     pattern: ["*/logs/**/[^_]*.{md,mdx}", "!Arach9/logs/log.mdx"],
-    base: "./src/content/Projects",
+    base: contentPath.projects,
     deferRender: true,
   }),
   schema: postFields,
 })
 
+// BJJ pose references
 const poseReference = z.object({
   document: z.string(),
   time: z.number().nonnegative(),
@@ -87,6 +109,7 @@ const poseReference = z.object({
   actor: z.enum(["red", "blue"]).optional(),
 })
 
+// Wiki / subjects
 const subject = defineCollection({
   loader: glob({
     pattern: [
@@ -95,7 +118,7 @@ const subject = defineCollection({
       "!**/_*.{md,mdx}",
       "!**/.*.{md,mdx}",
     ],
-    base: "./src/content/Wiki",
+    base: contentPath.wiki,
     generateId: ({ entry }) =>
       entry
         .replace(/\.(md|mdx)$/i, "")

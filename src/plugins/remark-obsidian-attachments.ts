@@ -3,10 +3,7 @@ import { basename, dirname, extname, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { Image, Link, Text } from "mdast"
 import { defineMdastPlugin, type MdastVisitorContext } from "satteri"
-
-const contentRoot = resolve(
-  fileURLToPath(new URL("../../content/", import.meta.url)),
-)
+import { contentRoot } from "../lib/content-root"
 const attachmentRoots = [
   resolve(contentRoot, "Attachments/Media"),
   resolve(contentRoot, "Attachments"),

@@ -3,10 +3,12 @@ import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { mdxToJs } from "satteri"
+import { contentRoot } from "../../src/lib/content-root"
 import { remarkObsidianAttachments } from "../../src/plugins/remark-obsidian-attachments"
 
 const fixturePath = resolve(
-  "content/Projects/Arach9/logs/V1 of the actuated Joint.mdx",
+  contentRoot,
+  "Projects/Arach9/logs/V1 of the actuated Joint.mdx",
 )
 
 async function compile(source: string, file = fixturePath) {

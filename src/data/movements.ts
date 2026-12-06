@@ -3,12 +3,15 @@ import { bjjMoves } from "./bjj"
 import { parseMovement, serializeMovement } from "@/lib/movement/validation"
 import { durationOf } from "@/lib/movement/motion"
 import type { MovementDocument } from "@/lib/movement/types"
-const documents = import.meta.glob("../content/Movements/*.movement", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-})
-const guides = import.meta.glob("../content/Movements/*.md", {
+const documents = import.meta.glob(
+  "../../.vault-content/Movements/*.movement",
+  {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  },
+)
+const guides = import.meta.glob("../../.vault-content/Movements/*.md", {
   eager: true,
   query: "?raw",
   import: "default",
