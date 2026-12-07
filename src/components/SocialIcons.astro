@@ -1,14 +1,14 @@
 ---
-import type { SvgComponent } from "astro/types"
+import { Icon } from "astro-icon/components"
 import { withBase } from "@/utils/path"
 
-type Props = { links: { href: string; label: string; icon: SvgComponent }[] }
+type Props = { links: { href: string; label: string; icon: string }[] }
 
 const { links } = Astro.props
 ---
 
 <ul>
-  {links.map(({ href, label, icon: Icon }) => (
+  {links.map(({ href, label, icon }) => (
       <li>
         <a
           href={withBase(href)}
@@ -18,7 +18,7 @@ const { links } = Astro.props
           aria-label={label}
           title={label}
         >
-          <Icon aria-hidden="true" />
+          <Icon name={icon} aria-hidden="true" />
         </a>
       </li>
     ))}

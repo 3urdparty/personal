@@ -1,11 +1,3 @@
-import type { SvgComponent } from "astro/types"
-import GitHub from "@/assets/icons/github.svg"
-import GoogleScholar from "@/assets/icons/google-scholar.svg"
-import Hackaday from "@/assets/icons/hackaday.svg"
-import LinkedIn from "@/assets/icons/linkedin.svg"
-import Orcid from "@/assets/icons/orcid.svg"
-import RSS from "@/assets/icons/rss.svg"
-
 /**
  * The editable content for the site lives here.
  * Change these values to make the landing page and site metadata your own.
@@ -29,25 +21,29 @@ export const NAVIGATION = [
   { href: "/credentials", label: "Credentials" },
 ] as const
 
-export const SOCIALS: { href: string; label: string; icon: SvgComponent }[] = [
-  { href: "https://github.com/3urdparty", label: "GitHub", icon: GitHub },
+export const SOCIALS: { href: string; label: string; icon: string }[] = [
+  { href: "https://github.com/3urdparty", label: "GitHub", icon: "github" },
   {
     href: "https://www.linkedin.com/in/mustafa-yousif-elagib/",
     label: "LinkedIn",
-    icon: LinkedIn,
+    icon: "linkedin",
   },
   {
     href: "https://orcid.org/0009-0001-4720-4241",
     label: "ORCID",
-    icon: Orcid,
+    icon: "orcid",
   },
   {
     href: "https://scholar.google.com/scholar?q=%22Mustafa%20Yousif%20Elagib%22",
     label: "Google Scholar",
-    icon: GoogleScholar,
+    icon: "google-scholar",
   },
-  { href: "https://hackaday.io/3urdparty", label: "Hackaday", icon: Hackaday },
-  { href: "/rss.xml", label: "RSS", icon: RSS },
+  {
+    href: "https://hackaday.io/3urdparty",
+    label: "Hackaday",
+    icon: "hackaday",
+  },
+  { href: "/rss.xml", label: "RSS", icon: "rss" },
 ]
 
 export const DICTIONARY_ENTRY = {

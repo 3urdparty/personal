@@ -1,6 +1,7 @@
 import { basename, resolve } from "node:path"
 import type { AstroIntegration } from "astro"
 import { defineConfig } from "astro/config"
+import icon from "astro-icon"
 import mdx from "@astrojs/mdx"
 import partytown from "@astrojs/partytown"
 import pagefind from "astro-pagefind"
@@ -121,6 +122,13 @@ export default defineConfig({
   },
   integrations: [
     excalidrawExport(),
+    // Icons via astro-icon (#7): existing filled SVGs in
+    // src/assets/icons form the local collection (bare names), with
+    // Lucide available for generic icons (only bundled ones listed).
+    icon({
+      iconDir: "src/assets/icons",
+      include: { lucide: ["chevron-down"] },
+    }),
     // Third-party scripts marked type="text/partytown" (currently the
     // GoatCounter analytics tag) run in a web worker off the main
     // thread (#8). First-party/inline scripts and Giscus (needs
