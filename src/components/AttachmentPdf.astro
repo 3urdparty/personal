@@ -1,0 +1,53 @@
+---
+type Props = {
+  name: string
+  title?: string
+}
+
+// `no-inline` keeps even small PDFs as real files instead of data URIs,
+// so the iframe and the download fallback get proper URLs (and large
+// PDFs can stream instead of being inlined whole).
+const pdfs = import.meta.glob(
+  "../../.vault-content/Attachments/Media/*.{pdf,PDF}",
+  { eager: true, query: "?url&no-inline", import: "default" },
+) as Record<string, string>
+
+const { name, title } = Astro.props
+const source = Object.entries(pdfs).find(([path]) => path.endsWith(`/${name}`))
+const src = source?.[1]
+
+if (!src) throw new Error(`Attachment PDF not found: ${name}`)
+
+const label = title ?? name.replace(/\.pdf$/i, "").replaceAll("-", " ")
+---
+
+<figure>
+  <iframe src={src} title={label} loading="lazy">
+    Your browser does not support embedded PDFs.
+  </iframe>
+  <figcaption>
+    <a href={src} download={name}>Download {label} (PDF)</a>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    margin-block: var(--space-m);
+  }
+
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: min(75vh, 60rem);
+    min-block-size: 24rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--muted-foreground);
+  }
+</style>

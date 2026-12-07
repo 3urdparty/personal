@@ -18,6 +18,7 @@ const imageExtensions = new Set([
   ".webp",
 ])
 const videoExtensions = new Set([".mov", ".mp4", ".m4v", ".webm"])
+const pdfExtensions = new Set([".pdf"])
 const noteExtensions = new Set(["", ".md", ".mdx"])
 
 const encodePath = (path: string) =>
@@ -158,9 +159,9 @@ const imageData = (width?: number) =>
 const attachmentUrl = (target: string, source: string) =>
   encodePath(relative(dirname(source), target))
 
-function componentEmbed(name: string, title?: string) {
+function componentEmbed(name: string, component: string, title?: string) {
   const titleProp = title ? ` title={${JSON.stringify(title)}}` : ""
-  return `<AttachmentVideo name={${JSON.stringify(basename(name))}}${titleProp} />`
+  return `<${component} name={${JSON.stringify(basename(name))}}${titleProp} />`
 }
 
 const headingFragment = (heading?: string) =>
@@ -188,7 +189,11 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
       }
 
       if (videoExtensions.has(extension) && ctx.sourceFormat === "mdx") {
-        return { raw: componentEmbed(target, details.alt) }
+        return { raw: componentEmbed(target, "AttachmentVideo", details.alt) }
+      }
+
+      if (pdfExtensions.has(extension) && ctx.sourceFormat === "mdx") {
+        return { raw: componentEmbed(target, "AttachmentPdf", details.alt) }
       }
     } else {
       const note = resolveNote(details.path, source)
@@ -219,7 +224,10 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
             return `![${alt}](${attachmentUrl(target, source)})`
           }
           if (videoExtensions.has(extension) && ctx.sourceFormat === "mdx") {
-            return componentEmbed(target, details.alt)
+            return componentEmbed(target, "AttachmentVideo", details.alt)
+          }
+          if (pdfExtensions.has(extension) && ctx.sourceFormat === "mdx") {
+            return componentEmbed(target, "AttachmentPdf", details.alt)
           }
         } else {
           const note = resolveNote(details.path, source)
@@ -270,7 +278,11 @@ export const remarkObsidianAttachments = defineMdastPlugin({
     const details = imageDetails(`${rawPath}|${node.alt ?? ""}`)
 
     if (videoExtensions.has(extension) && ctx.sourceFormat === "mdx") {
-      return { raw: componentEmbed(target, details.alt) }
+      return { raw: componentEmbed(target, "AttachmentVideo", details.alt) }
+    }
+
+    if (pdfExtensions.has(extension) && ctx.sourceFormat === "mdx") {
+      return { raw: componentEmbed(target, "AttachmentPdf", details.alt) }
     }
 
     if (!imageExtensions.has(extension)) return

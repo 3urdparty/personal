@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro"
+import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import MetaPage from "@/components/MetaPage.astro"
 import GameMap from "@/components/bjj/GameMap.astro"
@@ -22,7 +23,7 @@ const Content = entry ? (await render(entry)).Content : undefined
       <h1>{title}</h1>
       {Content && (
         <prose-content>
-          <Content components={{ AttachmentVideo }} />
+          <Content components={{ AttachmentVideo, AttachmentPdf }} />
         </prose-content>
       )}
     </header>

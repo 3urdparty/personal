@@ -1,5 +1,6 @@
 ---
 import MetaPage from "@/components/MetaPage.astro"
+import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import GameLinks from "@/components/bjj/GameLinks.astro"
 import { previewId } from "@/lib/movement/preview-id"
@@ -112,7 +113,7 @@ const crumbs = isSubjectIndex(entry)
       </figure>
     )}
     <prose-content>
-      <Content components={{ AttachmentVideo }} />
+      <Content components={{ AttachmentVideo, AttachmentPdf }} />
     </prose-content>
     {subjectSlug === "bjj" && bjjNotePath && (
       <GameLinks notePath={bjjNotePath} />
