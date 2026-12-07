@@ -1,6 +1,7 @@
 ---
 import { SITE } from "@/consts"
 import { pageTitle } from "@/lib/content"
+import { serializeJsonLd, websiteJsonLd } from "@/lib/json-ld"
 import { withBase } from "@/utils/path"
 
 type Props = {
@@ -16,6 +17,11 @@ const ogTitle = title ?? SITE.title
 const fullTitle = title ? pageTitle(title) : SITE.title
 const canonical = new URL(Astro.url.pathname, base)
 const ogImage = new URL(withBase(SITE.defaultPageImage), base)
+const website = websiteJsonLd({
+  name: SITE.title,
+  url: new URL(withBase("/"), base).href,
+  description: SITE.description,
+})
 ---
 
 <title>{fullTitle}</title>
@@ -37,3 +43,5 @@ const ogImage = new URL(withBase(SITE.defaultPageImage), base)
 <meta name="twitter:description" content={description}>
 <meta name="twitter:image" content={ogImage}>
 <meta name="twitter:image:alt" content={ogTitle}>
+
+<script type="application/ld+json" set:html={serializeJsonLd(website)} />

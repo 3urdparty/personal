@@ -9,6 +9,11 @@ import {
   type PostEntry,
 } from "@/data/post"
 import { pageTitle } from "@/lib/content"
+import {
+  blogPostingJsonLd,
+  serializeJsonLd,
+  type JsonLdPersonInput,
+} from "@/lib/json-ld"
 import { withBase } from "@/utils/path"
 
 type Props = {
@@ -44,6 +49,28 @@ const ogImage = configuredOgImage
   : coverImage
     ? new URL(withBase(coverImage.src.src), base)
     : new URL(withBase(generatedOgImage), base)
+const persons: JsonLdPersonInput[] = authors.map((author) => ({
+  name: author.data.name,
+  url: new URL(withBase(`/authors/${author.id}/`), base).href,
+  image: author.data.avatar.startsWith("/")
+    ? new URL(withBase(author.data.avatar), base).href
+    : author.data.avatar,
+  email: author.data.mail ? `mailto:${author.data.mail}` : undefined,
+  bio: author.data.bio,
+  sameAs: author.data.socials ? Object.values(author.data.socials) : undefined,
+}))
+const blogPosting = blogPostingJsonLd({
+  title,
+  description,
+  url: canonical.href,
+  image: ogImage.href,
+  datePublished: publishDate,
+  dateModified: post.data.updatedDate,
+  authors: persons,
+  publisher: persons[0] ?? { name: SITE.title, url: base.href },
+  keywords: post.data.tags,
+  language: SITE.locale,
+})
 ---
 
 <title>{pageTitle(title)}</title>
@@ -72,3 +99,5 @@ const ogImage = configuredOgImage
 
 <meta property="article:published_time" content={publishDate.toISOString()}>
 {authorNames.map((name) => <meta property="article:author" content={name} />)}
+
+<script type="application/ld+json" set:html={serializeJsonLd(blogPosting)} />

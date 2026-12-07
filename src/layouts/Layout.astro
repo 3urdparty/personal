@@ -23,16 +23,33 @@ import Footer from "@/components/Footer.astro"
 import MetaHead from "@/components/MetaHead.astro"
 import Sidebar from "@/components/Sidebar.astro"
 import { SITE } from "@/consts"
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/json-ld"
 import { isDraftPreviewBuild } from "@/lib/preview"
+import { withBase } from "@/utils/path"
 
 type Props = { crumbs?: { label: string; href: string }[]; wide?: boolean }
 
 const { crumbs, wide = false } = Astro.props
+const breadcrumbBase = Astro.site ?? new URL(Astro.url.origin)
+const breadcrumb = crumbs?.length
+  ? breadcrumbJsonLd(
+      crumbs.map((crumb) => ({
+        name: crumb.label,
+        url: new URL(withBase(crumb.href), breadcrumbBase).href,
+      })),
+    )
+  : undefined
 ---
 
 <html lang={SITE.locale} dir={SITE.dir}>
   <MetaHead>
     <slot name="head" />
+    {breadcrumb && (
+        <script
+          type="application/ld+json"
+          set:html={serializeJsonLd(breadcrumb)}
+        />
+      )}
   </MetaHead>
   <body>
     {isDraftPreviewBuild && (
