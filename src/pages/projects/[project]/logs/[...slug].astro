@@ -7,11 +7,16 @@ import MetaPost from "@/components/MetaPost.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
 import {
   getAllProjectLogs,
+  getPostHref,
   getPostTags,
   getProjectLogSlug,
   getProjectSlugFromLog,
 } from "@/data/post"
-import { getProjectBySlug, getProjectPath } from "@/data/project"
+import {
+  getProjectBySlug,
+  getProjectLogs,
+  getProjectPath,
+} from "@/data/project"
 import Layout from "@/layouts/Layout.astro"
 import { formatDate } from "@/lib/utils"
 import { withBase } from "@/utils/path"
@@ -34,6 +39,13 @@ type Props = { post: CollectionEntry<"projectLog"> }
 const { post }: Props = Astro.props
 const projectSlug = getProjectSlugFromLog(post)
 const project = await getProjectBySlug(projectSlug)
+// Adjacent logs of this project in chronological (publish date) order,
+// for end-of-reading previous/next navigation (#38). `getProjectLogs`
+// returns newest first, so reverse to oldest first.
+const chronologicalLogs = (await getProjectLogs(projectSlug)).reverse()
+const logIndex = chronologicalLogs.findIndex((log) => log.id === post.id)
+const previousLog = logIndex > 0 ? chronologicalLogs[logIndex - 1] : undefined
+const nextLog = logIndex >= 0 ? chronologicalLogs[logIndex + 1] : undefined
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const authors = await getEntries(post.data.authors)
 const tags = getPostTags(post)
@@ -87,8 +99,32 @@ const projectHref = project
         height={630}
       />
     )}
-    <prose-content><Content components={{ AttachmentVideo, AttachmentPdf }} /></prose-content>
+    <prose-content
+      ><Content
+        components={{ AttachmentVideo, AttachmentPdf }}
+      /></prose-content
+    >
   </article>
+  {(previousLog || nextLog) && (
+      <nav aria-label="Project log navigation">
+        {previousLog ? (
+          <a href={getPostHref(previousLog)} rel="prev">
+            <span class="log-nav-label">← Older log</span>
+            <span>{previousLog.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {nextLog ? (
+          <a class="log-nav-next" href={getPostHref(nextLog)} rel="next">
+            <span class="log-nav-label">Next log →</span>
+            <span>{nextLog.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
   <Giscus />
 </Layout>
 
@@ -122,5 +158,32 @@ const projectHref = project
     inline-size: 100%;
     block-size: auto;
     margin-block-end: var(--space-m);
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-block-start: var(--space-l);
+    padding-block-start: var(--space-m);
+    border-block-start: 1px solid var(--border);
+    font-size: var(--step--1);
+
+    a {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3xs);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .log-nav-next {
+      margin-inline-start: auto;
+      text-align: end;
+    }
+
+    .log-nav-label {
+      color: var(--muted-foreground);
+      font-weight: var(--font-weight-normal);
+    }
   }
 </style>

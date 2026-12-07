@@ -2,11 +2,11 @@
 import MetaPage from "@/components/MetaPage.astro"
 import PostList from "@/components/PostList.astro"
 import Layout from "@/layouts/Layout.astro"
-import { getPosts, paginatePosts } from "@/lib/content"
+import { getPostsAndProjectLogs, paginatePosts } from "@/lib/content"
 import type { PostEntry } from "@/data/post"
 
 export async function getStaticPaths() {
-  const posts = await getPosts()
+  const posts = await getPostsAndProjectLogs()
   const { totalPages } = paginatePosts(posts, 1)
   const paths = []
   for (let page = 2; page <= totalPages; page++) {
