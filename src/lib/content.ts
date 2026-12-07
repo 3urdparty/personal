@@ -1,12 +1,26 @@
+import { readFile } from "node:fs/promises"
+import { dirname, relative, sep } from "node:path"
 import { SITE } from "@/consts"
 import {
   getAllPosts,
   getAllProjectLogs,
+  getPostHref,
   getPostTags,
   getRegularPosts,
   sortMDByDate,
   type PostEntry,
 } from "@/data/post"
+import {
+  getAllSubjectEntries,
+  getSubjectHref,
+  getSubjectTitle,
+} from "@/data/subject"
+import { contentRoot } from "@/lib/content-root"
+import {
+  linkTargetsFromMarkdown,
+  relatedPostsFor,
+  slugifySegment,
+} from "@/lib/related"
 import type { CollectionEntry } from "astro:content"
 
 export const pageTitle = (title: string) => `${title} | ${SITE.title}`
@@ -43,6 +57,106 @@ export async function getSubposts(): Promise<
       a.data.publishDate.getTime() - b.data.publishDate.getTime(),
   )
   return Map.groupBy(posts, (post) => post.id.split("/")[0])
+}
+
+/** Posts and logs sharing the most tags with `post`, for the "Related posts" section (#15). */
+export async function getRelatedPosts(
+  post: PostEntry,
+  limit = 5,
+): Promise<PostEntry[]> {
+  const candidates = await getAllPosts()
+  const wrap = (entry: PostEntry) => ({
+    id: `${entry.collection}:${entry.id}`,
+    tags: getPostTags(entry),
+    publishDate: entry.data.publishDate,
+    entry,
+  })
+  return relatedPostsFor(wrap(post), candidates.map(wrap), limit).map(
+    ({ entry }) => entry,
+  )
+}
+
+export type Backlink = { title: string; href: string; date: Date }
+
+type BacklinkSource = Backlink & { id: string; filePath?: string }
+
+async function getBacklinkSources(): Promise<BacklinkSource[]> {
+  const [posts, subjects] = await Promise.all([
+    getAllPosts(),
+    getAllSubjectEntries(),
+  ])
+  return [
+    ...posts.map((entry) => ({
+      id: `${entry.collection}:${entry.id}`,
+      title: entry.data.title,
+      href: getPostHref(entry),
+      date: entry.data.publishDate,
+      filePath: entry.filePath,
+    })),
+    ...subjects.map((entry) => ({
+      id: `subject:${entry.id}`,
+      title: getSubjectTitle(entry),
+      href: getSubjectHref(entry),
+      date: entry.data.updatedDate ?? new Date(0),
+      filePath: entry.filePath,
+    })),
+  ]
+}
+
+function sourceSegments(filePath: string | undefined): string[] {
+  if (!filePath) return []
+  return relative(contentRoot, dirname(filePath))
+    .split(sep)
+    .filter(Boolean)
+    .map(slugifySegment)
+    .filter(Boolean)
+}
+
+let backlinkIndexPromise: Promise<Map<string, BacklinkSource[]>> | undefined
+
+function getBacklinkIndex(): Promise<Map<string, BacklinkSource[]>> {
+  backlinkIndexPromise ??= (async () => {
+    const index = new Map<string, BacklinkSource[]>()
+    for (const source of await getBacklinkSources()) {
+      if (!source.filePath) continue
+      let text = ""
+      try {
+        text = await readFile(source.filePath, "utf8")
+      } catch {
+        continue
+      }
+      for (const target of linkTargetsFromMarkdown(
+        text,
+        sourceSegments(source.filePath),
+      )) {
+        const list = index.get(target) ?? []
+        list.push(source)
+        index.set(target, list)
+      }
+    }
+    return index
+  })()
+  return backlinkIndexPromise
+}
+
+/** Notes (posts, project logs, wiki subjects) linking to `post` (#15). */
+export async function getBacklinks(post: PostEntry): Promise<Backlink[]> {
+  const index = await getBacklinkIndex()
+  const slug = post.id.replace(/\/index$/, "")
+  const keys = [slug, slug.split("/").at(-1) ?? slug]
+  const selfId = `${post.collection}:${post.id}`
+  const byId = new Map<string, BacklinkSource>()
+  for (const key of keys) {
+    for (const source of index.get(key) ?? []) {
+      if (source.id !== selfId) byId.set(source.id, source)
+    }
+  }
+  return [...byId.values()]
+    .sort(
+      (a, b) =>
+        b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title),
+    )
+    .map(({ title, href, date }) => ({ title, href, date }))
 }
 
 export async function getTags(): Promise<Map<string, PostEntry[]>> {
