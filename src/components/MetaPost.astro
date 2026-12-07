@@ -1,7 +1,13 @@
 ---
 import { getEntries } from "astro:content"
 import { SITE } from "@/consts"
-import type { PostEntry } from "@/data/post"
+import {
+  getPostSlug,
+  getProjectLogSlug,
+  getProjectSlugFromLog,
+  isProjectLog,
+  type PostEntry,
+} from "@/data/post"
 import { pageTitle } from "@/lib/content"
 import { withBase } from "@/utils/path"
 
@@ -11,7 +17,13 @@ type Props = {
 }
 
 const { post, canonical: canonicalPath } = Astro.props
-const { title, description, publishDate, coverImage, ogImage: configuredOgImage } = post.data
+const {
+  title,
+  description,
+  publishDate,
+  coverImage,
+  ogImage: configuredOgImage,
+} = post.data
 
 const base = Astro.site ?? new URL(Astro.url.origin)
 const authors = await getEntries(post.data.authors)
@@ -21,11 +33,17 @@ const canonical = new URL(
   canonicalPath ? withBase(canonicalPath) : Astro.url.pathname,
   base,
 )
+// Generated per-post OG image (astro-og-canvas, #5) as the fallback
+// after an explicitly configured ogImage or cover image.
+const generatedOgImage = isProjectLog(post)
+  ? `/open-graph/logs/${getProjectSlugFromLog(post)}/${getProjectLogSlug(post)}.png`
+  : `/open-graph/posts/${getPostSlug(post)}.png`
+const isGeneratedOgImage = !configuredOgImage && !coverImage
 const ogImage = configuredOgImage
   ? new URL(withBase(configuredOgImage), base)
   : coverImage
     ? new URL(withBase(coverImage.src.src), base)
-    : new URL(withBase(SITE.defaultPostImage), base)
+    : new URL(withBase(generatedOgImage), base)
 ---
 
 <title>{pageTitle(title)}</title>
@@ -39,6 +57,8 @@ const ogImage = configuredOgImage
 <meta property="og:site_name" content={SITE.title}>
 <meta property="og:locale" content={SITE.locale.replace("-", "_")}>
 <meta property="og:image" content={ogImage}>
+{isGeneratedOgImage && <meta property="og:image:width" content="1200">}
+{isGeneratedOgImage && <meta property="og:image:height" content="630">}
 <meta property="og:image:alt" content={title}>
 
 <meta name="twitter:card" content="summary_large_image">
