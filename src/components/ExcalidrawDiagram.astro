@@ -11,14 +11,21 @@ type Props = {
 
 const { name, title } = Astro.props
 const stem = slugifySegment(name.replace(/\.excalidraw(?:\.md)?$/i, ""))
-const src = withBase(`/excalidraw/${stem}.svg`)
+const excalidrawDir = resolve(process.cwd(), "public/excalidraw")
+const pngFile = `${stem}.png`
+const svgFile = `${stem}.svg`
+const exportFile = existsSync(join(excalidrawDir, pngFile))
+  ? pngFile
+  : existsSync(join(excalidrawDir, svgFile))
+    ? svgFile
+    : null
 
-if (
-  !existsSync(join(resolve(process.cwd(), "public/excalidraw"), `${stem}.svg`))
-)
+if (!exportFile)
   throw new Error(
     `Excalidraw diagram not exported: ${name} (vault sources are converted to public/excalidraw during the build; run bun run export:excalidraw to pre-export manually)`,
   )
+
+const src = withBase(`/excalidraw/${exportFile}`)
 
 const label =
   title ?? name.replace(/\.excalidraw(?:\.md)?$/i, "").replaceAll("-", " ")
@@ -27,7 +34,9 @@ const label =
 <figure>
   <img src={src} alt={label} loading="lazy">
   <figcaption>
-    <a href={src} download={`${stem}.svg`}>Download {label} (SVG)</a>
+    <a href={src} download={exportFile}>
+      Download {label} ({exportFile.endsWith(".png") ? "PNG" : "SVG"})
+    </a>
   </figcaption>
 </figure>
 
