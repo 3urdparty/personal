@@ -141,6 +141,10 @@ const subject = defineCollection({
   schema: z.object({
     title: z.string().default(""),
     description: z.string().default(""),
+    // Folder notes marked `type: subject` are Wiki subjects; top-level
+    // organizational folders (Mathematics, MechEng) have no type and
+    // are not shown as subjects.
+    type: z.string().optional(),
     order: z.number().default(999),
     tags: z
       .array(z.string())
