@@ -15,20 +15,34 @@ const { move } = Astro.props
   import { createPlayer } from "@/lib/movement/player"
   import type { MovementDocument } from "@/lib/movement/types"
 
-  for (const host of document.querySelectorAll<HTMLElement>(
-    "[data-movement-player]",
-  )) {
-    try {
-      const player = createPlayer(host)
-      player.load(JSON.parse(host.dataset.document!))
-      host.addEventListener("movement:load", (event) => {
-        player.load((event as CustomEvent<MovementDocument>).detail)
-      })
-      window.addEventListener("pagehide", () => player.dispose(), {
-        once: true,
-      })
-    } catch (error) {
-      host.textContent = `Unable to open this study: ${error instanceof Error ? error.message : String(error)}`
+  const players = new Map<HTMLElement, { dispose: () => void }>()
+
+  const disposePlayers = () => {
+    for (const player of players.values()) player.dispose()
+    players.clear()
+  }
+
+  const initPlayers = () => {
+    for (const host of document.querySelectorAll<HTMLElement>(
+      "[data-movement-player]",
+    )) {
+      if (host.dataset.movementPlayerInitialized) continue
+      host.dataset.movementPlayerInitialized = "true"
+      try {
+        const player = createPlayer(host)
+        players.set(host, player)
+        player.load(JSON.parse(host.dataset.document!))
+        host.addEventListener("movement:load", (event) => {
+          player.load((event as CustomEvent<MovementDocument>).detail)
+        })
+      } catch (error) {
+        host.textContent = `Unable to open this study: ${error instanceof Error ? error.message : String(error)}`
+      }
     }
   }
+
+  document.addEventListener("astro:page-load", initPlayers)
+  document.addEventListener("astro:before-swap", disposePlayers)
+  window.addEventListener("pagehide", disposePlayers)
+  initPlayers()
 </script>

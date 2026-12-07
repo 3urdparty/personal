@@ -125,7 +125,9 @@ if (post.id !== parent.id) {
         data-embedded={i > 0 || undefined}
       >
         <header>
-          <h1>{entry.data.title}</h1>
+          <h1 transition:name={`post-title-${getPostSlug(entry)}`}>
+            {entry.data.title}
+          </h1>
           <post-meta>
             {authors.length > 0 && (
               <post-authors>
@@ -180,7 +182,7 @@ if (post.id !== parent.id) {
             />
           </post-banner>
         )}
-        <prose-content>
+        <prose-content transition:animate="fade">
           <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram, YouTube }} />
         </prose-content>
       </article>
