@@ -1,0 +1,63 @@
+---
+import BlogCard from "@/components/BlogCard.astro"
+import type { PostEntry } from "@/data/post"
+import { withBase } from "@/utils/path"
+
+type Props = {
+  posts: PostEntry[]
+  currentPage: number
+  totalPages: number
+}
+
+const { posts, currentPage, totalPages } = Astro.props
+const pageHref = (page: number) =>
+  withBase(page === 1 ? "/posts/" : `/posts/${page}/`)
+---
+
+<ul>
+  {posts.map((post) => (
+      <BlogCard post={post} />
+    ))}
+</ul>
+{totalPages > 1 && (
+    <nav aria-label="Blog pagination">
+      {currentPage > 1 ? (
+        <a href={pageHref(currentPage - 1)} rel="prev">
+          ← Newer posts
+        </a>
+      ) : (
+        <span />
+      )}
+      <span>
+        Page {currentPage} of {totalPages}
+      </span>
+      {currentPage < totalPages ? (
+        <a href={pageHref(currentPage + 1)} rel="next">
+          Older posts →
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )}
+
+<style>
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-block-start: var(--space-l);
+    font-size: var(--step--1);
+
+    a {
+      font-weight: var(--font-weight-medium);
+    }
+  }
+</style>
