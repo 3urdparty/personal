@@ -7,7 +7,7 @@ import TableOfContents from "@/components/TableOfContents.astro"
 import Giscus from "@/components/Giscus.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
-import { getPostHref, getPostPath } from "@/data/post"
+import { getPostHref, getPostPath, getPostSlug } from "@/data/post"
 import Layout from "@/layouts/Layout.astro"
 import { getPosts, getSubposts, pageTitle } from "@/lib/content"
 import { formatDate, subpostSlug } from "@/lib/utils"
@@ -19,7 +19,14 @@ export async function getStaticPaths() {
   const posts = await getPosts()
   const series = await getSubposts()
   return posts.flatMap((parent, i) => {
-    const chain = [parent, ...(series.get(parent.id) ?? [])]
+    // Subposts are grouped by their first id segment, so look a parent up
+    // by slug (`<folder>` for a `<folder>/index` folder note, #30) rather
+    // than by its full id, falling back to the first segment.
+    const subposts =
+      series.get(getPostSlug(parent)) ??
+      series.get(parent.id.split("/")[0] ?? parent.id) ??
+      []
+    const chain = [parent, ...subposts]
     return chain.map((post) => ({
       params: {
         id: getPostPath(post)

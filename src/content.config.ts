@@ -6,6 +6,7 @@ import type { ImageMetadata } from "astro"
 import { resolve } from "node:path"
 
 import { contentRoot } from "./lib/content-root"
+import { generatePostId } from "./lib/post-id"
 
 // Resolve collection directories relative to the vault.
 const contentPath = {
@@ -61,6 +62,9 @@ const post = defineCollection({
   loader: glob({
     pattern: ["**/[^_]*.{md,mdx}", "**/.{md,mdx}", "!sop.md"],
     base: contentPath.blog,
+    // Obsidian folder notes (`<folder>/.md`) become `<folder>/index`;
+    // see src/lib/post-id.ts (#30).
+    generateId: generatePostId,
   }),
   schema: postFields,
 })
