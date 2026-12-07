@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { dirname, relative, sep } from "node:path"
-import { SITE } from "@/consts"
+import { SITE, WEBMENTION } from "@/consts"
 import {
   getAllPosts,
   getAllProjectLogs,
@@ -21,6 +21,7 @@ import {
   relatedPostsFor,
   slugifySegment,
 } from "@/lib/related"
+import { parseWebmentionFeed, type Webmention } from "@/lib/webmention"
 import type { CollectionEntry } from "astro:content"
 
 export const pageTitle = (title: string) => `${title} | ${SITE.title}`
@@ -157,6 +158,30 @@ export async function getBacklinks(post: PostEntry): Promise<Backlink[]> {
         b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title),
     )
     .map(({ title, href, date }) => ({ title, href, date }))
+}
+
+/**
+ * Webmentions received for a post URL (#6), via webmention.io.
+ * Disabled (empty result, no network) until a domain is configured in
+ * site.config.ts; any fetch failure also degrades to no mentions so a
+ * third-party outage never breaks the build.
+ */
+export async function getPostWebmentions(
+  targetUrl: string,
+): Promise<Webmention[]> {
+  const domain = WEBMENTION.domain?.trim()
+  if (!domain) return []
+  try {
+    const feedUrl = `https://webmention.io/api/mentions.jf2?domain=${encodeURIComponent(domain)}&target=${encodeURIComponent(targetUrl)}`
+    const response = await fetch(feedUrl, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!response.ok) return []
+    return parseWebmentionFeed(await response.json())
+  } catch {
+    return []
+  }
 }
 
 export async function getTags(): Promise<Map<string, PostEntry[]>> {

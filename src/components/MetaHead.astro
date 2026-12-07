@@ -2,7 +2,7 @@
 import sansWoff2 from "@/assets/fonts/IBMPlexSans-VariableFont_wdth,wght.woff2?url"
 import sansItalicWoff2 from "@/assets/fonts/IBMPlexSans-Italic-VariableFont_wdth,wght.woff2?url"
 import Analytics from "@/components/Analytics.astro"
-import { SITE } from "@/consts"
+import { SITE, WEBMENTION } from "@/consts"
 import { withBase } from "@/utils/path"
 
 const base = Astro.site ?? new URL(Astro.url.origin)
@@ -57,6 +57,18 @@ const base = Astro.site ?? new URL(Astro.url.origin)
   <link rel="manifest" href={withBase("/site.webmanifest")}>
 
   <link rel="sitemap" href={withBase("/sitemap-index.xml")}>
+  {WEBMENTION.domain && (
+      <>
+        <link
+          rel="webmention"
+          href={`https://webmention.io/${WEBMENTION.domain}/webmention`}
+        >
+        <link
+          rel="pingback"
+          href={`https://webmention.io/${WEBMENTION.domain}/xmlrpc`}
+        >
+      </>
+    )}
   <link
     rel="alternate"
     type="application/rss+xml"
