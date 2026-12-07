@@ -1,0 +1,20 @@
+/*
+ * Pagefind searchbox theme mapping (#14). Shared by the /search page
+ * and the ⌘K command palette so both follow the site palette.
+ */
+
+pagefind-searchbox {
+  --pf-background: var(--background);
+  --pf-border: var(--border);
+  --pf-border-focus: var(--foreground);
+  --pf-border-radius: 0;
+  --pf-text: var(--foreground);
+  --pf-text-secondary: var(--foreground);
+  --pf-text-muted: var(--muted-foreground);
+  --pf-hover: var(--muted);
+  --pf-mark: var(--muted);
+  --pf-font: var(--font-sans);
+  --pf-shadow-lg: none;
+  --pf-shadow-md: none;
+  --pf-shadow-sm: none;
+}

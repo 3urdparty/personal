@@ -1,0 +1,219 @@
+---
+import { join } from "node:path/posix"
+
+const bundlePath = join(import.meta.env.BASE_URL, "pagefind/")
+---
+
+<div class="search-palette-root" data-bundle-path={bundlePath}>
+  <button
+    type="button"
+    class="search-trigger"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+  >
+    Search <kbd>⌘K</kbd>
+  </button>
+  <div class="search-palette" hidden>
+    <div class="search-palette-backdrop" data-close></div>
+    <div
+      class="search-palette-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
+    >
+      <div class="search-palette-body"></div>
+      <p class="search-palette-hint">
+        <kbd>↑</kbd><kbd>↓</kbd>
+        navigate <kbd>↵</kbd> open{" "}
+        <kbd>esc</kbd>
+        close
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>(".search-palette-root")
+  const trigger = root?.querySelector<HTMLButtonElement>(".search-trigger")
+  const palette = root?.querySelector<HTMLElement>(".search-palette")
+  const panel = root?.querySelector<HTMLElement>(".search-palette-panel")
+  const body = root?.querySelector<HTMLElement>(".search-palette-body")
+
+  if (root && trigger && palette && panel && body) {
+    let loaded = false
+    let lastFocused: HTMLElement | null = null
+
+    const searchbox = () =>
+      body.querySelector<HTMLElement>("pagefind-searchbox")
+
+    const shadowInput = () =>
+      searchbox()?.shadowRoot?.querySelector<HTMLInputElement>("input")
+
+    const focusInput = async () => {
+      await customElements.whenDefined("pagefind-searchbox").catch(() => {})
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const input = shadowInput()
+        if (input) {
+          input.focus()
+          return
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+    }
+
+    const loadUI = async () => {
+      if (loaded) return
+      loaded = true
+      await Promise.all([
+        import("@pagefind/component-ui"),
+        import("@pagefind/component-ui/css/pagefind-component-ui.css"),
+      ])
+      const config = document.createElement("pagefind-config")
+      config.setAttribute(
+        "bundle-path",
+        root.dataset.bundlePath ?? "/pagefind/",
+      )
+      const box = document.createElement("pagefind-searchbox")
+      body.append(config, box)
+    }
+
+    const open = async () => {
+      lastFocused =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null
+      palette.hidden = false
+      trigger.setAttribute("aria-expanded", "true")
+      document.documentElement.style.overflow = "hidden"
+      await loadUI()
+      await focusInput()
+    }
+
+    const close = () => {
+      palette.hidden = true
+      trigger.setAttribute("aria-expanded", "false")
+      document.documentElement.style.overflow = ""
+      lastFocused?.focus()
+    }
+
+    const isOpen = () => !palette.hidden
+
+    trigger.addEventListener("click", () => void open())
+    palette.querySelector("[data-close]")?.addEventListener("click", close)
+
+    document.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        if (isOpen()) close()
+        else void open()
+        return
+      }
+      if (isOpen() && event.key === "Escape") {
+        event.preventDefault()
+        close()
+      }
+    })
+
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return
+      const shadowLinks =
+        searchbox()?.shadowRoot?.querySelectorAll<HTMLElement>("a[href]") ?? []
+      const focusables = [
+        shadowInput(),
+        ...shadowLinks,
+        ...panel.querySelectorAll<HTMLElement>("a[href], button"),
+      ].filter(Boolean)
+      if (focusables.length === 0) return
+      const active =
+        searchbox()?.shadowRoot?.activeElement ?? document.activeElement
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first?.focus()
+      }
+    })
+  }
+</script>
+
+<style>
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-2xs);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: var(--step--1);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--foreground);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding-inline: var(--space-3xs);
+      background: var(--muted);
+      color: var(--muted-foreground);
+    }
+  }
+
+  .search-palette {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  .search-palette[hidden] {
+    display: none;
+  }
+
+  .search-palette-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--background) 60%, transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .search-palette-panel {
+    position: relative;
+    inline-size: min(42rem, calc(100vw - 2 * var(--space-m)));
+    margin-block: 10vh auto 0;
+    margin-inline: auto;
+    padding: var(--space-s);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--pf-shadow-lg, 0 24px 48px rgb(0 0 0 / 0.25));
+
+    pagefind-searchbox {
+      --pf-searchbox-max-width: none;
+    }
+  }
+
+  .search-palette-hint {
+    margin-block-start: var(--space-xs);
+    color: var(--muted-foreground);
+    font-size: var(--step--2);
+
+    kbd {
+      font-family: var(--font-mono);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding-inline: var(--space-3xs);
+      background: var(--muted);
+      margin-inline-end: var(--space-3xs);
+    }
+  }
+</style>
