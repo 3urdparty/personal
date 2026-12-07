@@ -13,6 +13,7 @@
     "test:preview": "bun test tests/preview.test.ts",
     "test:content": "bun test tests/content/*.test.ts",
     "export:excalidraw": "bun scripts/excalidraw/export.ts",
+    "webmention:send": "bun scripts/webmention/send.ts",
     "astro": "astro",
     "format": "biome format --write .",
     "format:check": "biome format .",

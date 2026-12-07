@@ -98,6 +98,17 @@ export const ANALYTICS = {
   goatCounterCode: null as string | null,
 }
 
+/**
+ * Webmentions (#6) via webmention.io. Register your domain for free at
+ * https://webmention.io and set `domain` to enable receiving/displaying
+ * mentions and the discovery link tags. Leave null to disable (no
+ * fetches are made at build time). Sending outgoing webmentions from
+ * CI (`bun run webmention:send`) does not need this.
+ */
+export const WEBMENTION = {
+  domain: null as string | null,
+}
+
 export const siteConfig = {
   site: SITE,
   navigation: NAVIGATION,
@@ -105,6 +116,7 @@ export const siteConfig = {
   dictionaryEntry: DICTIONARY_ENTRY,
   about: ABOUT,
   analytics: ANALYTICS,
+  webmention: WEBMENTION,
   sortPostsByUpdatedDate: false,
   comments: {
     repo: "3urdparty/personal",

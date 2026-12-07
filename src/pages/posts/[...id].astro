@@ -2,6 +2,7 @@
 import MetaPost from "@/components/MetaPost.astro"
 import PostActions from "@/components/PostActions.astro"
 import RelatedPosts from "@/components/RelatedPosts.astro"
+import Webmentions from "@/components/Webmentions.astro"
 import ScrollToTop from "@/components/ScrollToTop.astro"
 import SeriesReader from "@/components/SeriesReader.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
@@ -17,6 +18,7 @@ import Layout from "@/layouts/Layout.astro"
 import {
   getBacklinks,
   getPosts,
+  getPostWebmentions,
   getRelatedPosts,
   getSubposts,
   pageTitle,
@@ -88,6 +90,9 @@ const hasExpressiveCode = rendered.some(
 
 const relatedPosts = await getRelatedPosts(post)
 const backlinks = await getBacklinks(post)
+const webmentions = await getPostWebmentions(
+  new URL(Astro.url.pathname, Astro.site ?? new URL(Astro.url.origin)).href,
+)
 
 const crumbs = [{ label: parent.data.title, href: getPostHref(parent) }]
 if (post.id !== parent.id) {
@@ -181,6 +186,7 @@ if (post.id !== parent.id) {
       </article>
     ))}
   <RelatedPosts related={relatedPosts} backlinks={backlinks} />
+  <Webmentions mentions={webmentions} />
   {chain.length > 1 && <SeriesReader />}
   <Giscus />
 </Layout>

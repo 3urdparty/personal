@@ -1,0 +1,90 @@
+---
+import { formatDate } from "@/lib/utils"
+import type { Webmention, WebmentionType } from "@/lib/webmention"
+
+type Props = { mentions: Webmention[] }
+
+const { mentions } = Astro.props
+
+const SECTIONS: { type: WebmentionType; label: string }[] = [
+  { type: "reply", label: "Replies" },
+  { type: "like", label: "Likes" },
+  { type: "repost", label: "Reposts" },
+  { type: "bookmark", label: "Bookmarks" },
+  { type: "mention", label: "Mentions" },
+]
+
+const grouped = SECTIONS.map(({ type, label }) => ({
+  label,
+  items: mentions.filter((mention) => mention.type === type),
+})).filter((group) => group.items.length > 0)
+---
+
+{grouped.length > 0 && (
+    <section aria-label="Webmentions">
+      {grouped.map((group) => (
+        <>
+          <h2>
+            {group.label}{" "}
+            <span class="webmention-count">({group.items.length})</span>
+          </h2>
+          <ul>
+            {group.items.map((mention) => (
+              <li>
+                <a href={mention.url}>
+                  {mention.authorName ?? new URL(mention.url).hostname}
+                </a>
+                {mention.published && (
+                  <>
+                    {" "}
+                    <time datetime={mention.published.toISOString()}>
+                      {formatDate(mention.published)}
+                    </time>
+                  </>
+                )}
+                {mention.text && <p>{mention.text}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+    </section>
+  )}
+
+<style>
+  section {
+    margin-block-start: var(--space-l);
+
+    h2 {
+      font-size: var(--step-1);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+      margin-block-end: var(--space-xs);
+    }
+
+    .webmention-count {
+      color: var(--muted-foreground);
+      font-weight: var(--font-weight-normal);
+    }
+
+    ul {
+      list-style: disc;
+      padding-inline-start: var(--space-m);
+      margin-block-end: var(--space-m);
+    }
+
+    li {
+      margin-block-end: var(--space-3xs);
+
+      p {
+        color: var(--muted-foreground);
+        margin-block-start: var(--space-3xs);
+      }
+
+      time {
+        color: var(--muted-foreground);
+        font-size: var(--step--1);
+      }
+    }
+  }
+</style>
