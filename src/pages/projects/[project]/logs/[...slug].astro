@@ -1,5 +1,6 @@
 ---
 import Giscus from "@/components/Giscus.astro"
+import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import MetaPost from "@/components/MetaPost.astro"
@@ -86,7 +87,7 @@ const projectHref = project
         height={630}
       />
     )}
-    <prose-content><Content components={{ AttachmentVideo }} /></prose-content>
+    <prose-content><Content components={{ AttachmentVideo, AttachmentPdf }} /></prose-content>
   </article>
   <Giscus />
 </Layout>
