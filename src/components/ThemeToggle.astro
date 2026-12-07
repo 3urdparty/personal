@@ -1,11 +1,10 @@
 ---
-import MoonIcon from "@/assets/icons/moon.svg"
-import SunIcon from "@/assets/icons/sun.svg"
+import { Icon } from "astro-icon/components"
 ---
 
 <button id="theme-toggle" data-icon-button aria-label="Toggle theme">
-  <light-icon><SunIcon /></light-icon>
-  <dark-icon><MoonIcon /></dark-icon>
+  <light-icon><Icon name="sun" /></light-icon>
+  <dark-icon><Icon name="moon" /></dark-icon>
 </button>
 
 <style is:global>

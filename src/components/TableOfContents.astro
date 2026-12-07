@@ -1,5 +1,5 @@
 ---
-import ChevronIcon from "@/assets/icons/callouts/alt-arrow-down.svg"
+import { Icon } from "astro-icon/components"
 import type { MarkdownHeading } from "astro"
 
 type Section = {
@@ -22,7 +22,7 @@ const { title, sections } = Astro.props
       <circle cx="8" cy="8" r="6.5" transform="rotate(-90 8 8)" />
     </svg>
     <toc-current>{title}</toc-current>
-    <ChevronIcon aria-hidden="true" />
+    <Icon name="lucide:chevron-down" aria-hidden="true" />
   </label>
   <ul data-bar>
     {sections.map(({ id, label, open, headings }) =>
@@ -32,7 +32,7 @@ const { title, sections } = Astro.props
               <details open={open || undefined}>
                 <summary>
                   <a href={`#${id}`}>{label}</a>
-                  <ChevronIcon aria-hidden="true" />
+                  <Icon name="lucide:chevron-down" aria-hidden="true" />
                 </summary>
                 <ul>
                   {headings.map(({ depth, slug, text }) => (
@@ -325,9 +325,7 @@ const { title, sections } = Astro.props
     ].map((details) => ({
       details,
       active: details.open,
-      anchors: [
-        ...details.querySelectorAll<HTMLAnchorElement>("a[href^='#']"),
-      ],
+      anchors: [...details.querySelectorAll<HTMLAnchorElement>("a[href^='#']")],
     }))
 
     const blockOf = new Map<Element, Element>()

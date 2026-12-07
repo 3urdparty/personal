@@ -1,6 +1,5 @@
 ---
-import ArrowLeft from "@/assets/icons/arrow-left.svg"
-import ArrowRight from "@/assets/icons/arrow-right.svg"
+import { Icon } from "astro-icon/components"
 import ScrollToTop from "@/components/ScrollToTop.astro"
 import { getPostHref, type PostEntry } from "@/data/post"
 
@@ -18,7 +17,7 @@ const { prev, next } = Astro.props
     aria-hidden={!prev || undefined}
     title={prev?.data.title}
   >
-    <ArrowLeft />
+    <Icon name="arrow-left" />
   </a>
   <a
     href={next && getPostHref(next)}
@@ -28,7 +27,7 @@ const { prev, next } = Astro.props
     aria-hidden={!next || undefined}
     title={next?.data.title}
   >
-    <ArrowRight />
+    <Icon name="arrow-right" />
   </a>
   <ScrollToTop />
 </post-actions>
