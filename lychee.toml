@@ -1,0 +1,28 @@
+# Shared lychee settings for CI link checks (#10).
+# Internal links gate pull requests; external links are checked on a
+# schedule. The workflow passes the matching --exclude/--root-dir args;
+# these settings apply to both runs (and to local runs, e.g.
+# `lychee --root-dir "$PWD/dist" 'dist/**/*.html'`).
+
+max_retries = 2
+timeout = 20
+
+# Exclusions:
+# - mailto: not reachable from CI sandboxes; checking them is DNS noise.
+# - Relative `.md` hrefs: unresolved vault wikilinks (notes that are
+#   unpublished root notes or misnamed in the vault, e.g. "sidecontrol",
+#   "Dietrich Eckart"). These are content backlog in the vault repo,
+#   rendered as relative .md links by the attachments plugin. Fix the
+#   vault links (or publish the notes) and remove these patterns.
+# - Extensionless unresolved wikilinks by the same mechanism.
+# - `.webm` attachments referenced from plain-Markdown notes: the files
+#   exist in the vault, but video embeds only convert in MDX
+#   (AttachmentVideo limitation), so the Markdown hrefs 404.
+exclude = [
+  "^mailto:",
+  "\\.md(#.*)?$",
+  "Cycloidal%20drives$",
+  "/Actuator$",
+  "electrical%20frequency$",
+  "\\.webm$",
+]

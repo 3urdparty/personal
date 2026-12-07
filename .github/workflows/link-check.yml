@@ -1,0 +1,100 @@
+name: Link check
+
+# Internal links are gated on every pull request (deterministic: only the
+# built site is checked). External links rot over time, so they are
+# checked on a weekly schedule and on manual dispatch, where failures
+# surface in the Actions run instead of blocking unrelated PRs (#10).
+# Shared settings (timeouts, retries, exclusions) live in lychee.toml.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.4"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  internal:
+    name: Check internal links
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Checkout publishing content
+        uses: ./.github/actions/checkout-vault-content
+        with:
+          token: ${{ secrets.VAULT_REPO_TOKEN || github.token }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build Astro site
+        run: bun run build
+
+      - name: Check internal links with lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --exclude '^https?://'
+            'dist/**/*.html'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  external:
+    name: Check external links
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Checkout publishing content
+        uses: ./.github/actions/checkout-vault-content
+        with:
+          token: ${{ secrets.VAULT_REPO_TOKEN || github.token }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build Astro site
+        run: bun run build
+
+      - name: Check external links with lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --accept 200,403,429
+            'dist/**/*.html'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
