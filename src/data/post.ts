@@ -1,3 +1,4 @@
+import { isVisibleInBuild } from "@/lib/preview"
 import { siteConfig } from "@/site.config"
 import { withBase } from "@/utils/path"
 import { getCollection, type CollectionEntry } from "astro:content"
@@ -36,20 +37,14 @@ export function getPostTags(post: PostEntry): string[] {
 }
 
 export async function getRegularPosts(): Promise<CollectionEntry<"post">[]> {
-  return getCollection(
-    "post",
-    ({ data }) => !data.ignore && (!import.meta.env.PROD || !data.draft),
-  )
+  return getCollection("post", ({ data }) => isVisibleInBuild(data))
 }
 
 export async function getAllProjectLogs(): Promise<
   CollectionEntry<"projectLog">[]
 > {
   const [logs, projects] = await Promise.all([
-    getCollection(
-      "projectLog",
-      ({ data }) => !data.ignore && (!import.meta.env.PROD || !data.draft),
-    ),
+    getCollection("projectLog", ({ data }) => isVisibleInBuild(data)),
     getCollection(
       "project",
       ({ data }) =>

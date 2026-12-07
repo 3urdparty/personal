@@ -1,3 +1,4 @@
+import { isVisibleInBuild } from "@/lib/preview"
 import { withBase } from "@/utils/path"
 import { getCollection, type CollectionEntry } from "astro:content"
 
@@ -47,10 +48,7 @@ export function getSubjectHref(entry: SubjectEntry): string {
 }
 
 export async function getAllSubjectEntries(): Promise<SubjectEntry[]> {
-  return getCollection(
-    "subject",
-    ({ data }) => !data.ignore && (!import.meta.env.PROD || !data.draft),
-  )
+  return getCollection("subject", ({ data }) => isVisibleInBuild(data))
 }
 
 export async function getAllSubjects(): Promise<SubjectEntry[]> {

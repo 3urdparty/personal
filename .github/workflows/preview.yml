@@ -1,0 +1,59 @@
+name: Draft preview build
+
+# Builds the site with drafts included so a pull request can be reviewed
+# with draft content rendered. The result is uploaded as a short-lived
+# workflow artifact only — this workflow never deploys to GitHub Pages.
+# Publishing remains exclusive to deploy.yml, which builds with
+# PREVIEW=false so drafts cannot reach the live site.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.4"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  preview:
+    name: Build draft preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Checkout publishing content
+        uses: ./.github/actions/checkout-vault-content
+        with:
+          token: ${{ secrets.VAULT_REPO_TOKEN || github.token }}
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Test draft preview logic
+        run: bun run test:preview
+
+      - name: Build Astro site with drafts
+        env:
+          PREVIEW: "1"
+        run: bun run build
+
+      - name: Upload draft preview artifact (not deployed)
+        uses: actions/upload-artifact@v4
+        with:
+          name: draft-preview-${{ github.event.pull_request.number || github.run_number }}
+          path: dist
+          retention-days: 7

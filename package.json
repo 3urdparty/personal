@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro check && astro build && node scripts/check-movement-build.mjs",
+    "build:preview": "PREVIEW=1 bun run build",
     "preview": "astro preview",
+    "test:preview": "bun test tests/preview.test.ts",
     "astro": "astro",
     "format": "biome format --write .",
     "format:check": "biome format .",
