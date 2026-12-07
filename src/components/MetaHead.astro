@@ -36,7 +36,12 @@ const base = Astro.site ?? new URL(Astro.url.origin)
     media="(prefers-color-scheme: light)"
   >
 
-  <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} sizes="any">
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href={withBase("/favicon.svg")}
+    sizes="any"
+  >
   <link
     rel="icon"
     type="image/png"
@@ -56,6 +61,12 @@ const base = Astro.site ?? new URL(Astro.url.origin)
     type="application/rss+xml"
     title={SITE.title}
     href={new URL(withBase("/rss.xml"), base)}
+  >
+  <link
+    rel="alternate"
+    type="text/plain"
+    title={`${SITE.title} — llms.txt`}
+    href={new URL(withBase("/llms.txt"), base)}
   >
 
   <link rel="preload" href={sansWoff2} as="font" type="font/woff2" crossorigin>
