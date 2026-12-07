@@ -40,6 +40,7 @@
     "@expressive-code/plugin-collapsible-sections": "^0.42.0",
     "@expressive-code/plugin-line-numbers": "^0.42.0",
     "astro": "^7.4.2",
+    "astro-embed": "^0.14.0",
     "astro-pagefind": "^2.0.1",
     "github-slugger": "^2.0.0",
     "hast-util-select": "^6.0.4",

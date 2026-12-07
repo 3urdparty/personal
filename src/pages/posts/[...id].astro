@@ -9,6 +9,7 @@ import Giscus from "@/components/Giscus.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { getPostHref, getPostPath, getPostSlug } from "@/data/post"
 import Layout from "@/layouts/Layout.astro"
@@ -168,7 +169,7 @@ if (post.id !== parent.id) {
           </post-banner>
         )}
         <prose-content>
-          <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram }} />
+          <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram, YouTube }} />
         </prose-content>
       </article>
     ))}

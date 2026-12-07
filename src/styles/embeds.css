@@ -1,0 +1,16 @@
+/* Responsive iframe embeds (YouTube in plain Markdown, #4). The MDX
+   path uses astro-embed's lite-youtube facade with its own styles. */
+
+.youtube-embed {
+  margin-block: var(--space-m);
+  aspect-ratio: 16 / 9;
+
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #000;
+  }
+}

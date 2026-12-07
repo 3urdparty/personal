@@ -2,6 +2,7 @@
 import MetaPage from "@/components/MetaPage.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import GameLinks from "@/components/bjj/GameLinks.astro"
 import { previewId } from "@/lib/movement/preview-id"
@@ -114,7 +115,9 @@ const crumbs = isSubjectIndex(entry)
       </figure>
     )}
     <prose-content>
-      <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram }} />
+      <Content
+        components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram, YouTube }}
+      />
     </prose-content>
     {subjectSlug === "bjj" && bjjNotePath && (
       <GameLinks notePath={bjjNotePath} />
