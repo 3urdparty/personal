@@ -17,7 +17,7 @@ import {
 import { EditorHistory } from "../../src/lib/movement/history.ts"
 import type { Quat } from "../../src/lib/movement/types.ts"
 const contentRoot = resolve(
-  process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../src/content"),
+  process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../.vault-content"),
 )
 const directory = resolve(contentRoot, "Wiki/BJJ/moves")
 const moves = readdirSync(directory)

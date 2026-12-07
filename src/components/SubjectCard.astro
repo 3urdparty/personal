@@ -6,16 +6,22 @@ import {
   type SubjectEntry,
 } from "@/data/subject"
 
-type Props = { entry: SubjectEntry }
+type Props =
+  | { entry: SubjectEntry }
+  | { title: string; href: string; description?: string; tags?: string[] }
 
-const { entry } = Astro.props
-const { tags } = entry.data
-const title = getSubjectTitle(entry)
-const description = getSubjectDescription(entry)
+const props = Astro.props
+const title = "entry" in props ? getSubjectTitle(props.entry) : props.title
+const href = "entry" in props ? getSubjectHref(props.entry) : props.href
+const description =
+  "entry" in props
+    ? getSubjectDescription(props.entry)
+    : (props.description ?? "")
+const tags = "entry" in props ? props.entry.data.tags : (props.tags ?? [])
 ---
 
 <li>
-  <a href={getSubjectHref(entry)}>{title}</a>
+  <a href={href}>{title}</a>
   {tags.length > 0 && (
     <entry-tags>
       {tags.map((tag) => (

@@ -21,7 +21,8 @@ type Props = { project: CollectionEntry<"project"> }
 const { project } = Astro.props
 const { Content, headings } = await render(project)
 const logs = await getProjectLogs(getProjectSlug(project))
-const { title, description, image, links, stack, status } = project.data
+const { title, description, cover, cover_alt, links, stack, status } =
+  project.data
 const sections = [
   {
     label: title,
@@ -43,7 +44,9 @@ const sections = [
       {(status || stack.length > 0) && (
         <project-meta>
           {status && <span>{status}</span>}
-          {stack.map((item) => <span>{item}</span>)}
+          {stack.map((item) => (
+            <span>{item}</span>
+          ))}
         </project-meta>
       )}
       {(links.website || links.repository) && (
@@ -53,15 +56,21 @@ const sections = [
         </project-links>
       )}
     </header>
-    {image && (
-      <Image src={image.src} alt={image.alt} width={1200} height={630} />
+    {cover && (
+      <Image src={cover} alt={cover_alt ?? title} width={1200} height={630} />
     )}
-    <prose-content><Content components={{ AttachmentVideo }} /></prose-content>
+    <prose-content>
+      <Content components={{ AttachmentVideo }} />
+    </prose-content>
   </article>
   {logs.length > 0 && (
     <section class="logs">
       <h2>Project logs</h2>
-      <ul>{logs.map((log) => <BlogCard post={log} />)}</ul>
+      <ul>
+        {logs.map((log) => (
+          <BlogCard post={log} />
+        ))}
+      </ul>
     </section>
   )}
 </Layout>

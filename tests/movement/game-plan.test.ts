@@ -19,7 +19,7 @@ import { sampleMovement } from "../../src/lib/movement/motion"
 import { zoomAround } from "../../src/lib/movement/map-controller"
 
 const contentRoot = resolve(
-  process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../src/content"),
+  process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../.vault-content"),
 )
 const root = resolve(contentRoot, "Wiki/BJJ")
 const documents = Object.fromEntries(

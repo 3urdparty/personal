@@ -23,7 +23,7 @@ const output = pathToFileURL(
 await mkdir(output, { recursive: true })
 const contentRoot = resolve(
   process.env.CONTENT_ROOT ??
-    resolve(fileURLToPath(new URL("../..", import.meta.url)), "src/content"),
+    resolve(fileURLToPath(new URL("../..", import.meta.url)), ".vault-content"),
 )
 const directory = pathToFileURL(resolve(contentRoot, "Wiki/BJJ/moves") + sep)
 const escape = (value) =>

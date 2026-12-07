@@ -15,7 +15,9 @@ import {
 } from "../../src/lib/movement/validation"
 
 const root = resolve(import.meta.dir, "../..")
-const contentRoot = resolve(process.env.CONTENT_ROOT ?? resolve(root, "src/content"))
+const contentRoot = resolve(
+  process.env.CONTENT_ROOT ?? resolve(root, ".vault-content"),
+)
 
 describe("Movement Studio files", () => {
   test("creates a valid single-person movement document", () => {
@@ -33,11 +35,7 @@ describe("Movement Studio files", () => {
   })
 
   test("all movement filenames match their document identifiers", () => {
-    const directories = [
-      "Movements",
-      "Wiki/BJJ/moves",
-      "Wiki/BJJ/poses",
-    ]
+    const directories = ["Movements", "Wiki/BJJ/moves", "Wiki/BJJ/poses"]
     const files = directories.flatMap((directory) =>
       readdirSync(resolve(contentRoot, directory))
         .filter((file) => file.endsWith(".movement"))
