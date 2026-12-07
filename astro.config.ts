@@ -6,10 +6,7 @@ import pagefind from "astro-pagefind"
 import sitemap from "@astrojs/sitemap"
 import { satteri } from "@astrojs/markdown-satteri"
 import tailwindcss from "@tailwindcss/vite"
-import {
-  blockExpressiveCode,
-  inlineExpressiveCode,
-} from "./src/lib/expressive-code"
+import { inlineExpressiveCode } from "./src/lib/expressive-code"
 import { temmlMath } from "./src/lib/math"
 import { calloutDirective } from "./src/lib/callout"
 import { externalLinks } from "./src/lib/external-links"
@@ -21,6 +18,7 @@ import { bjjNoteLinks } from "./src/plugins/bjj-note-links"
 import { remarkMermaid } from "./src/plugins/remark-mermaid"
 import { remarkPrism } from "./src/plugins/remark-prism"
 import { remarkYouTube } from "./src/plugins/remark-youtube"
+import { remarkExpressiveCode } from "./src/plugins/remark-expressive-code"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 import { contentRoot } from "./src/lib/content-root"
@@ -111,6 +109,7 @@ export default defineConfig({
         remarkMermaid,
         remarkPrism,
         remarkYouTube,
+        remarkExpressiveCode,
         remarkReadingTime,
         calloutDirective,
         inlineExpressiveCode,
@@ -118,7 +117,6 @@ export default defineConfig({
       ],
       hastPlugins: [
         externalLinks,
-        blockExpressiveCode,
         rehypeTableScroll,
         bjjNoteLinks(BASE_PATH),
         rehypeBasePath(BASE_PATH),

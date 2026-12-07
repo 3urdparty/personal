@@ -9,6 +9,7 @@ import Giscus from "@/components/Giscus.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import ExpressiveCodeAssets from "@/components/ExpressiveCodeAssets.astro"
 import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { getPostHref, getPostPath, getPostSlug } from "@/data/post"
@@ -79,6 +80,11 @@ const hasMermaid = rendered.some(
   ({ remarkPluginFrontmatter }) =>
     (remarkPluginFrontmatter as { hasMermaid?: boolean }).hasMermaid,
 )
+const hasExpressiveCode = rendered.some(
+  ({ remarkPluginFrontmatter }) =>
+    (remarkPluginFrontmatter as { hasExpressiveCode?: boolean })
+      .hasExpressiveCode,
+)
 
 const relatedPosts = await getRelatedPosts(post)
 const backlinks = await getBacklinks(post)
@@ -96,6 +102,7 @@ if (post.id !== parent.id) {
     canonical={post.id !== parent.id ? getPostPath(parent) : undefined}
   />
   {hasMermaid && <Mermaid slot="head" />}
+  {hasExpressiveCode && <ExpressiveCodeAssets slot="head" />}
   {hasToc && (
       <TableOfContents
         slot="toc"
