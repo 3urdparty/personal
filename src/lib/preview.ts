@@ -54,6 +54,28 @@ export function isEntryVisible(
   return !data.ignore && (!data.draft || includeDrafts)
 }
 
+/**
+ * Visibility predicate for projects.
+ *
+ * Project notes in the vault mark visibility with either `private` (local
+ * vault) or `draft` (CI vault checkout), and the two copies have diverged:
+ * Arach9 is `private: false` locally but only `draft: false` in CI, where
+ * every other project is `draft: true`. A project is therefore shown only
+ * when it is explicitly public — `private: false` or `draft: false` — and
+ * neither flag hides it. Entries with neither flag stay hidden, preserving
+ * the previous safe default.
+ */
+export function isProjectVisible(data: {
+  title?: string | null
+  ignore?: boolean | null
+  private?: boolean | null
+  draft?: boolean | null
+}): boolean {
+  if (!data.title?.trim() || data.ignore) return false
+  if (data.private === true || data.draft === true) return false
+  return data.private === false || data.draft === false
+}
+
 function serverEnv(): Record<string, string | undefined> {
   return typeof process !== "undefined" ? process.env : {}
 }

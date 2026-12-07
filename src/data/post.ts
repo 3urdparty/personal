@@ -1,4 +1,4 @@
-import { isVisibleInBuild } from "@/lib/preview"
+import { isProjectVisible, isVisibleInBuild } from "@/lib/preview"
 import { siteConfig } from "@/site.config"
 import { withBase } from "@/utils/path"
 import { getCollection, type CollectionEntry } from "astro:content"
@@ -45,13 +45,7 @@ export async function getAllProjectLogs(): Promise<
 > {
   const [logs, projects] = await Promise.all([
     getCollection("projectLog", ({ data }) => isVisibleInBuild(data)),
-    getCollection(
-      "project",
-      ({ data }) =>
-        Boolean(data.title.trim()) &&
-        !data.ignore &&
-        data.private === false,
-    ),
+    getCollection("project", ({ data }) => isProjectVisible(data)),
   ])
   const visibleProjects = new Set(
     projects.map((project) => project.id.split("/")[0] ?? project.id),

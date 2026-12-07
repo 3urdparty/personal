@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test"
 import {
   isEntryVisible,
   isPreviewBuild,
+  isProjectVisible,
   parsePreviewFlag,
   shouldIncludeDrafts,
 } from "../src/lib/preview"
@@ -77,5 +78,44 @@ describe("isEntryVisible", () => {
     expect(isEntryVisible({ draft: true }, false)).toBe(false)
     expect(isEntryVisible({ draft: false }, false)).toBe(true)
     expect(isEntryVisible({}, false)).toBe(true)
+  })
+})
+
+describe("isProjectVisible", () => {
+  test("shows the CI-vault Arach9 shape (draft: false, no private)", () => {
+    expect(isProjectVisible({ title: "Arach9", draft: false })).toBe(true)
+  })
+
+  test("shows the local-vault Arach9 shape (private: false, no draft)", () => {
+    expect(isProjectVisible({ title: "Arach9", private: false })).toBe(true)
+    expect(
+      isProjectVisible({ title: "Arach9", private: false, draft: false }),
+    ).toBe(true)
+  })
+
+  test("hides projects marked private or draft in either dialect", () => {
+    expect(isProjectVisible({ title: "House", private: true })).toBe(false)
+    expect(isProjectVisible({ title: "GRE", draft: true })).toBe(false)
+  })
+
+  test("an explicit hide wins over an explicit show", () => {
+    expect(
+      isProjectVisible({ title: "House", private: true, draft: false }),
+    ).toBe(false)
+    expect(
+      isProjectVisible({ title: "GRE", private: false, draft: true }),
+    ).toBe(false)
+  })
+
+  test("stays hidden when neither flag is specified (safe default)", () => {
+    expect(isProjectVisible({ title: "Travelling to Algeria" })).toBe(false)
+  })
+
+  test("requires a title and honours ignore", () => {
+    expect(isProjectVisible({ title: "  ", private: false })).toBe(false)
+    expect(isProjectVisible({ private: false })).toBe(false)
+    expect(
+      isProjectVisible({ title: "Arach9", private: false, ignore: true }),
+    ).toBe(false)
   })
 })
