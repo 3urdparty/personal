@@ -50,16 +50,16 @@ const { floating } = Astro.props
 </style>
 
 <script>
-  const buttons = [
-    ...document.querySelectorAll<HTMLElement>("[data-scroll-top]"),
-  ]
-
   const update = () => {
     const past = scrollY > innerHeight * 0.5
-    for (const button of buttons) button.toggleAttribute("data-visible", past)
+    for (const button of document.querySelectorAll<HTMLElement>(
+      "[data-scroll-top]",
+    ))
+      button.toggleAttribute("data-visible", past)
   }
 
   addEventListener("scroll", update, { passive: true })
+  document.addEventListener("astro:page-load", update)
   update()
 
   document.addEventListener("click", (event) => {

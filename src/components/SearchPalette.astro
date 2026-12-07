@@ -33,86 +33,101 @@ const bundlePath = join(import.meta.env.BASE_URL, "pagefind/")
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>(".search-palette-root")
-  const trigger = root?.querySelector<HTMLButtonElement>(".search-trigger")
-  const palette = root?.querySelector<HTMLElement>(".search-palette")
-  const panel = root?.querySelector<HTMLElement>(".search-palette-panel")
-  const body = root?.querySelector<HTMLElement>(".search-palette-body")
+  type PaletteElements = {
+    root: HTMLElement
+    trigger: HTMLButtonElement
+    palette: HTMLElement
+    panel: HTMLElement
+    body: HTMLElement
+  }
 
-  if (root && trigger && palette && panel && body) {
-    let loaded = false
-    let lastFocused: HTMLElement | null = null
+  let els: PaletteElements | null = null
+  let loadedForBody: HTMLElement | null = null
+  let lastFocused: HTMLElement | null = null
 
-    const searchbox = () =>
-      body.querySelector<HTMLElement>("pagefind-searchbox")
+  const searchbox = () =>
+    els?.body.querySelector<HTMLElement>("pagefind-searchbox")
 
-    const shadowInput = () =>
-      searchbox()?.shadowRoot?.querySelector<HTMLInputElement>("input")
+  const shadowInput = () =>
+    searchbox()?.shadowRoot?.querySelector<HTMLInputElement>("input")
 
-    const focusInput = async () => {
-      await customElements.whenDefined("pagefind-searchbox").catch(() => {})
-      for (let attempt = 0; attempt < 200; attempt++) {
-        const input = shadowInput()
-        if (input) {
-          input.focus()
-          return
-        }
-        await new Promise((resolve) => setTimeout(resolve, 50))
+  const focusInput = async () => {
+    await customElements.whenDefined("pagefind-searchbox").catch(() => {})
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const input = shadowInput()
+      if (input) {
+        input.focus()
+        return
       }
+      await new Promise((resolve) => setTimeout(resolve, 50))
     }
+  }
 
-    const loadUI = async () => {
-      if (loaded) return
-      loaded = true
-      await Promise.all([
-        import("@pagefind/component-ui"),
-        import("@pagefind/component-ui/css/pagefind-component-ui.css"),
-      ])
-      const config = document.createElement("pagefind-config")
-      config.setAttribute(
-        "bundle-path",
-        root.dataset.bundlePath ?? "/pagefind/",
-      )
-      const box = document.createElement("pagefind-searchbox")
-      body.append(config, box)
+  const loadUI = async () => {
+    if (!els || loadedForBody === els.body) return
+    loadedForBody = els.body
+    await Promise.all([
+      import("@pagefind/component-ui"),
+      import("@pagefind/component-ui/css/pagefind-component-ui.css"),
+    ])
+    const config = document.createElement("pagefind-config")
+    config.setAttribute(
+      "bundle-path",
+      els.root.dataset.bundlePath ?? "/pagefind/",
+    )
+    const box = document.createElement("pagefind-searchbox")
+    els.body.append(config, box)
+  }
+
+  const open = async () => {
+    if (!els) return
+    lastFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    els.palette.hidden = false
+    els.trigger.setAttribute("aria-expanded", "true")
+    document.documentElement.style.overflow = "hidden"
+    await loadUI()
+    await focusInput()
+  }
+
+  const close = () => {
+    if (!els) return
+    els.palette.hidden = true
+    els.trigger.setAttribute("aria-expanded", "false")
+    document.documentElement.style.overflow = ""
+    lastFocused?.focus()
+  }
+
+  const isOpen = () => els !== null && !els.palette.hidden
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault()
+      if (isOpen()) close()
+      else void open()
+      return
     }
-
-    const open = async () => {
-      lastFocused =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null
-      palette.hidden = false
-      trigger.setAttribute("aria-expanded", "true")
-      document.documentElement.style.overflow = "hidden"
-      await loadUI()
-      await focusInput()
+    if (isOpen() && event.key === "Escape") {
+      event.preventDefault()
+      close()
     }
+  })
 
-    const close = () => {
-      palette.hidden = true
-      trigger.setAttribute("aria-expanded", "false")
-      document.documentElement.style.overflow = ""
-      lastFocused?.focus()
-    }
-
-    const isOpen = () => !palette.hidden
+  const initPalette = () => {
+    const root = document.querySelector<HTMLElement>(".search-palette-root")
+    if (!root || root.dataset.paletteInitialized) return
+    const trigger = root.querySelector<HTMLButtonElement>(".search-trigger")
+    const palette = root.querySelector<HTMLElement>(".search-palette")
+    const panel = root.querySelector<HTMLElement>(".search-palette-panel")
+    const body = root.querySelector<HTMLElement>(".search-palette-body")
+    if (!trigger || !palette || !panel || !body) return
+    root.dataset.paletteInitialized = "true"
+    els = { root, trigger, palette, panel, body }
 
     trigger.addEventListener("click", () => void open())
     palette.querySelector("[data-close]")?.addEventListener("click", close)
-
-    document.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault()
-        if (isOpen()) close()
-        else void open()
-        return
-      }
-      if (isOpen() && event.key === "Escape") {
-        event.preventDefault()
-        close()
-      }
-    })
 
     panel.addEventListener("keydown", (event) => {
       if (event.key !== "Tab") return
@@ -137,6 +152,9 @@ const bundlePath = join(import.meta.env.BASE_URL, "pagefind/")
       }
     })
   }
+
+  document.addEventListener("astro:page-load", initPalette)
+  initPalette()
 </script>
 
 <style>

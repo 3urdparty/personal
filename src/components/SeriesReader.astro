@@ -16,21 +16,28 @@
 <script>
   import { hashId, normalizePath } from "@/lib/utils"
 
-  const articles = [
-    ...document.querySelectorAll<HTMLElement>("article[data-url]"),
-  ]
+  // Re-queried on every page load (#12): after a ClientRouter swap the
+  // previous page's articles/crumb elements are detached.
+  let articles: HTMLElement[] = []
+  let parentLink: HTMLAnchorElement | null | undefined
+  let crumb: HTMLElement | null | undefined
+  let crumbLink: HTMLAnchorElement | null | undefined
 
-  const list = document.querySelector("page-nav nav ul ul")
-  const parentLink = list?.querySelector("a")
-  let crumb = list?.querySelector<HTMLElement>('li[data-depth="1"]')
-  if (list && !crumb) {
-    crumb = document.createElement("li")
-    crumb.dataset.depth = "1"
-    crumb.hidden = true
-    crumb.append(document.createElement("a"))
-    list.append(crumb)
+  const refreshSeriesDom = () => {
+    articles = [...document.querySelectorAll<HTMLElement>("article[data-url]")]
+    const list = document.querySelector("page-nav nav ul ul")
+    parentLink = list?.querySelector("a")
+    crumb = list?.querySelector<HTMLElement>('li[data-depth="1"]')
+    if (list && !crumb) {
+      crumb = document.createElement("li")
+      crumb.dataset.depth = "1"
+      crumb.hidden = true
+      crumb.append(document.createElement("a"))
+      list.append(crumb)
+    }
+    crumbLink = crumb?.querySelector("a")
   }
-  const crumbLink = crumb?.querySelector("a")
+  refreshSeriesDom()
 
   const hashTarget = (hash: string) => {
     try {
@@ -130,5 +137,9 @@
   }
 
   addEventListener("scroll", update, { passive: true })
+  document.addEventListener("astro:page-load", () => {
+    refreshSeriesDom()
+    update()
+  })
   update()
 </script>

@@ -2,7 +2,8 @@
 import { siteConfig } from "@/site.config"
 
 const repo = siteConfig.comments.repo
-const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID || siteConfig.comments.repoId
+const repoId =
+  import.meta.env.PUBLIC_GISCUS_REPO_ID || siteConfig.comments.repoId
 const category = siteConfig.comments.category
 const categoryId =
   import.meta.env.PUBLIC_GISCUS_CATEGORY_ID || siteConfig.comments.categoryId
@@ -12,7 +13,11 @@ const enabled = Boolean(repo && repoId && category && categoryId)
 {enabled && <section id="comments" aria-label="Comments" />}
 
 {enabled && (
-  <script is:inline define:vars={{ repo, repoId, category, categoryId }}>
+  <script
+    is:inline
+    data-astro-rerun
+    define:vars={{ repo, repoId, category, categoryId }}
+  >
     const mount = document.getElementById("comments")
     if (mount) {
       const dark =
@@ -36,14 +41,24 @@ const enabled = Boolean(repo && repoId && category && categoryId)
       script.async = true
       mount.appendChild(script)
 
-      document.addEventListener("theme-change", (event) => {
-        const theme = event.detail?.theme === "dark" ? "transparent_dark" : "light"
-        const frame = document.querySelector("iframe.giscus-frame")
-        frame?.contentWindow?.postMessage(
-          { giscus: { setConfig: { theme } } },
-          "https://giscus.app",
-        )
-      })
+      // Why: this script can re-run after a SPA navigation (#12), but
+      // the document-level listener must be registered only once. Why
+      // not: each re-run would stack another listener doing the same
+      // postMessage; the querySelector inside always finds the current
+      // frame, so one global listener is enough.
+      if (!Reflect.has(window, "__giscusThemeBound")) {
+        Reflect.set(window, "__giscusThemeBound", true)
+        document.addEventListener("theme-change", (event) => {
+          const detail =
+            event instanceof CustomEvent ? event.detail : undefined
+          const theme = detail?.theme === "dark" ? "transparent_dark" : "light"
+          const frame = document.querySelector("iframe.giscus-frame")
+          frame?.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme } } },
+            "https://giscus.app",
+          )
+        })
+      }
     }
   </script>
 )}

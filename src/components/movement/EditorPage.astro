@@ -52,33 +52,46 @@ import { withBase } from "@/utils/path"
   import { createEditor } from "@/lib/movement/editor"
   import type { MovementDocument } from "@/lib/movement/types"
 
-  const root = document.querySelector<HTMLElement>("#movement-editor-root")!
-  const moves = JSON.parse(root.dataset.moves!) as MovementDocument[]
-  const picker = document.querySelector<HTMLSelectElement>("#movement-example")!
-  const requested =
-    new URLSearchParams(location.search).get("movement") ??
-    new URLSearchParams(location.search).get("move")
-  if (requested && moves.some((move) => move.id === requested))
-    picker.value = requested
-  let editor = createEditor(
-    root,
-    moves.find((move) => move.id === picker.value)!,
-  )
-  document
-    .querySelector("#movement-load-example")!
-    .addEventListener("click", () => {
-      if (
-        !confirm(
-          "Replace the current browser draft with this study? Export first to keep your edits.",
+  let editor: ReturnType<typeof createEditor> | undefined
+
+  const initEditor = () => {
+    const root = document.querySelector<HTMLElement>("#movement-editor-root")
+    if (!root || root.dataset.movementEditorInitialized) return
+    root.dataset.movementEditorInitialized = "true"
+    const moves = JSON.parse(root.dataset.moves!) as MovementDocument[]
+    const picker =
+      document.querySelector<HTMLSelectElement>("#movement-example")!
+    const requested =
+      new URLSearchParams(location.search).get("movement") ??
+      new URLSearchParams(location.search).get("move")
+    if (requested && moves.some((move) => move.id === requested))
+      picker.value = requested
+    editor = createEditor(root, moves.find((move) => move.id === picker.value)!)
+    document
+      .querySelector("#movement-load-example")!
+      .addEventListener("click", () => {
+        if (
+          !confirm(
+            "Replace the current browser draft with this study? Export first to keep your edits.",
+          )
         )
-      )
-        return
-      editor.dispose()
-      localStorage.removeItem("movement.editor.v2")
-      editor = createEditor(
-        root,
-        moves.find((move) => move.id === picker.value)!,
-      )
-    })
-  window.addEventListener("pagehide", () => editor.dispose(), { once: true })
+          return
+        editor?.dispose()
+        localStorage.removeItem("movement.editor.v2")
+        editor = createEditor(
+          root,
+          moves.find((move) => move.id === picker.value)!,
+        )
+      })
+  }
+
+  const disposeEditor = () => {
+    editor?.dispose()
+    editor = undefined
+  }
+
+  document.addEventListener("astro:page-load", initEditor)
+  document.addEventListener("astro:before-swap", disposeEditor)
+  window.addEventListener("pagehide", disposeEditor)
+  initEditor()
 </script>

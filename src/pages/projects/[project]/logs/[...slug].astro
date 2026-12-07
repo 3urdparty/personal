@@ -85,7 +85,11 @@ const projectHref = project
   )}
   <article>
     <header>
-      <h1>{post.data.title}</h1>
+      <h1
+        transition:name={`log-title-${projectSlug}-${getProjectLogSlug(post)}`}
+      >
+        {post.data.title}
+      </h1>
       <post-meta>
         {authors.length > 0 && (
           <span>{authors.map((author) => author.data.name).join(", ")}</span>

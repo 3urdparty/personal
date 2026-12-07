@@ -1,18 +1,27 @@
+---
+---
+
 <script>
-  const diagrams = document.querySelectorAll("pre.mermaid")
-  if (diagrams.length) {
+  const initMermaid = () => {
+    const diagrams = document.querySelectorAll(
+      "pre.mermaid:not([data-rendered])",
+    )
+    if (diagrams.length === 0) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return
         observer.disconnect()
-        import("../scripts/mermaid").catch((error) =>
-          console.error("Could not load Mermaid", error),
-        )
+        import("../scripts/mermaid")
+          .then((mermaid) => mermaid.mountMermaidDiagrams())
+          .catch((error) => console.error("Could not load Mermaid", error))
       },
       { rootMargin: "200px" },
     )
     diagrams.forEach((diagram) => observer.observe(diagram))
   }
+
+  document.addEventListener("astro:page-load", initMermaid)
+  initMermaid()
 </script>
 
 <style is:global>
