@@ -1,6 +1,7 @@
 ---
 import MetaPost from "@/components/MetaPost.astro"
 import PostActions from "@/components/PostActions.astro"
+import RelatedPosts from "@/components/RelatedPosts.astro"
 import ScrollToTop from "@/components/ScrollToTop.astro"
 import SeriesReader from "@/components/SeriesReader.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
@@ -10,7 +11,13 @@ import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { getPostHref, getPostPath, getPostSlug } from "@/data/post"
 import Layout from "@/layouts/Layout.astro"
-import { getPosts, getSubposts, pageTitle } from "@/lib/content"
+import {
+  getBacklinks,
+  getPosts,
+  getRelatedPosts,
+  getSubposts,
+  pageTitle,
+} from "@/lib/content"
 import { formatDate, subpostSlug } from "@/lib/utils"
 import { withBase } from "@/utils/path"
 import { Image } from "astro:assets"
@@ -70,6 +77,9 @@ const hasMermaid = rendered.some(
   ({ remarkPluginFrontmatter }) =>
     (remarkPluginFrontmatter as { hasMermaid?: boolean }).hasMermaid,
 )
+
+const relatedPosts = await getRelatedPosts(post)
+const backlinks = await getBacklinks(post)
 
 const crumbs = [{ label: parent.data.title, href: getPostHref(parent) }]
 if (post.id !== parent.id) {
@@ -161,6 +171,7 @@ if (post.id !== parent.id) {
         </prose-content>
       </article>
     ))}
+  <RelatedPosts related={relatedPosts} backlinks={backlinks} />
   {chain.length > 1 && <SeriesReader />}
   <Giscus />
 </Layout>

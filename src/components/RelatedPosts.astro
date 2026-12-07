@@ -1,0 +1,62 @@
+---
+import { getPostHref, type PostEntry } from "@/data/post"
+import type { Backlink } from "@/lib/content"
+
+type Props = {
+  related: PostEntry[]
+  backlinks: Backlink[]
+}
+
+const { related, backlinks } = Astro.props
+---
+
+{(related.length > 0 || backlinks.length > 0) && (
+    <section>
+      {related.length > 0 && (
+        <>
+          <h2>Related posts</h2>
+          <ul>
+            {related.map((post) => (
+              <li>
+                <a href={getPostHref(post)}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {backlinks.length > 0 && (
+        <>
+          <h2>Linked from</h2>
+          <ul>
+            {backlinks.map((backlink) => (
+              <li>
+                <a href={backlink.href}>{backlink.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )}
+
+<style>
+  section {
+    margin-block-start: var(--space-l);
+
+    h2 {
+      font-size: var(--step-1);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+      margin-block-end: var(--space-xs);
+    }
+
+    ul {
+      list-style: disc;
+      padding-inline-start: var(--space-m);
+    }
+
+    li {
+      margin-block-end: var(--space-3xs);
+    }
+  }
+</style>
