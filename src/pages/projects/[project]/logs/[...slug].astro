@@ -1,6 +1,7 @@
 ---
 import Giscus from "@/components/Giscus.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
+import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import MetaPost from "@/components/MetaPost.astro"
@@ -101,7 +102,7 @@ const projectHref = project
     )}
     <prose-content
       ><Content
-        components={{ AttachmentVideo, AttachmentPdf }}
+        components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram }}
       /></prose-content
     >
   </article>

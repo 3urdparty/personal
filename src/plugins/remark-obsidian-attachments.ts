@@ -164,6 +164,23 @@ function componentEmbed(name: string, component: string, title?: string) {
   return `<${component} name={${JSON.stringify(basename(name))}}${titleProp} />`
 }
 
+const isExcalidrawName = (path: string) => /\.excalidraw(?:\.md)?$/i.test(path)
+
+/** Resolve an Excalidraw embed, tolerating wiki links without the `.md`. */
+function resolveExcalidraw(reference: string, source: string) {
+  return (
+    resolveAttachment(reference, source) ??
+    resolveAttachment(
+      `${reference.replace(/\.excalidraw$/i, ".excalidraw.md")}`,
+      source,
+    )
+  )
+}
+
+function explicitWikiAlt(value: string): string | undefined {
+  return splitTarget(value).options.find((option) => !/^\d+$/.test(option))
+}
+
 const headingFragment = (heading?: string) =>
   heading ? `#${slugPart(heading)}` : ""
 
@@ -174,6 +191,18 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
 
   if (onlyToken?.[1]) {
     const details = imageDetails(onlyToken[2])
+    const excalidrawTarget = isExcalidrawName(details.path)
+      ? resolveExcalidraw(details.path, source)
+      : null
+    if (excalidrawTarget && ctx.sourceFormat === "mdx") {
+      return {
+        raw: componentEmbed(
+          excalidrawTarget,
+          "ExcalidrawDiagram",
+          explicitWikiAlt(onlyToken[2]),
+        ),
+      }
+    }
     const target = resolveAttachment(details.path, source)
     if (target) {
       const extension = extname(target).toLowerCase()
@@ -216,6 +245,16 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
 
       if (embed) {
         const details = imageDetails(value)
+        const excalidrawTarget = isExcalidrawName(details.path)
+          ? resolveExcalidraw(details.path, source)
+          : null
+        if (excalidrawTarget && ctx.sourceFormat === "mdx") {
+          return componentEmbed(
+            excalidrawTarget,
+            "ExcalidrawDiagram",
+            explicitWikiAlt(value),
+          )
+        }
         const target = resolveAttachment(details.path, source)
         if (target) {
           const extension = extname(target).toLowerCase()
@@ -257,6 +296,20 @@ export const remarkObsidianAttachments = defineMdastPlugin({
     if (!rawPath || /^(?:[a-z]+:|#)/i.test(rawPath)) return
 
     const source = fileURLToPath(ctx.fileURL)
+
+    const excalidrawTarget = isExcalidrawName(rawPath)
+      ? resolveExcalidraw(rawPath, source)
+      : null
+    if (excalidrawTarget && ctx.sourceFormat === "mdx") {
+      return {
+        raw: componentEmbed(
+          excalidrawTarget,
+          "ExcalidrawDiagram",
+          node.alt?.trim() ? node.alt : undefined,
+        ),
+      }
+    }
+
     const target = resolveAttachment(rawPath, source)
     if (!target) {
       const note = resolveNote(rawPath, source)

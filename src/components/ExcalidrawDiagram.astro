@@ -1,0 +1,58 @@
+---
+import { slugifySegment } from "@/lib/related"
+
+type Props = {
+  name: string
+  title?: string
+}
+
+// SVGs pre-exported from the vault by the build integration (see
+// src/lib/excalidraw/export.ts); generated files live in src/assets.
+const diagrams = import.meta.glob("../assets/excalidraw/*.svg", {
+  eager: true,
+  query: "?url&no-inline",
+  import: "default",
+}) as Record<string, string>
+
+const { name, title } = Astro.props
+const stem = slugifySegment(name.replace(/\.excalidraw(?:\.md)?$/i, ""))
+const src = Object.entries(diagrams).find(([path]) =>
+  path.endsWith(`/${stem}.svg`),
+)?.[1]
+
+if (!src)
+  throw new Error(
+    `Excalidraw diagram not exported: ${name} (vault sources are converted to src/assets/excalidraw during the build; run bun run export:excalidraw to pre-export manually)`,
+  )
+
+const label =
+  title ?? name.replace(/\.excalidraw(?:\.md)?$/i, "").replaceAll("-", " ")
+---
+
+<figure>
+  <img src={src} alt={label} loading="lazy">
+  <figcaption>
+    <a href={src} download={`${stem}.svg`}>Download {label} (SVG)</a>
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    margin-block: var(--space-m);
+  }
+
+  img {
+    display: block;
+    inline-size: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: #fff;
+  }
+
+  figcaption {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--muted-foreground);
+  }
+</style>
