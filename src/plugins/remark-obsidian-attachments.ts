@@ -201,8 +201,12 @@ export function resolveExcalidrawAssetUrl(
   targetPath: string,
   publicDir: string = resolve(process.cwd(), "public/excalidraw"),
 ): string | undefined {
-  const stem = `${slugifySegment(excalidrawStem(basename(targetPath)))}.svg`
-  return existsSync(join(publicDir, stem)) ? `/excalidraw/${stem}` : undefined
+  const stem = slugifySegment(excalidrawStem(basename(targetPath)))
+  if (existsSync(join(publicDir, `${stem}.png`)))
+    return `/excalidraw/${stem}.png`
+  return existsSync(join(publicDir, `${stem}.svg`))
+    ? `/excalidraw/${stem}.svg`
+    : undefined
 }
 
 const escapeAttr = (value: string) =>

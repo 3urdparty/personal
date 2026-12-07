@@ -317,7 +317,9 @@ describe("Excalidraw embeds swallowed into math nodes (#1 follow-up)", () => {
       fileURL: pathToFileURL(join(contentRoot, "Blog/math-embed-fixture.md")),
     })
     const html = (result as { html: string }).html
-    expect(html).toContain("/excalidraw/16-projections-2026-11-28-09-07-17.svg")
+    expect(html).toMatch(
+      /\/excalidraw\/16-projections-2026-11-28-09-07-17\.(png|svg)/,
+    )
     expect(html).not.toContain("![[Attachments/Media/16 - Projections")
   })
 })
@@ -343,16 +345,24 @@ describe("exportExcalidrawDiagrams (#1)", () => {
     png.writeUInt32BE(3, 20)
     await writeFile(join(vaultRoot, "Attachments/Media/pic.png"), png)
 
-    const first = exportExcalidrawDiagrams({ vaultRoot, outDir })
+    const first = await exportExcalidrawDiagrams({ vaultRoot, outDir })
     expect(first.failures).toEqual([])
-    expect(first.written).toEqual(["drawing.svg"])
-    const outPath = join(outDir, "drawing.svg")
+    // PNG via the official exporter when Chromium is available,
+    // otherwise the SVG fallback — either way exactly one output.
+    expect(first.written).toHaveLength(1)
+    expect(first.written[0]).toMatch(/^drawing\.(png|svg)$/)
+    const outPath = join(outDir, first.written[0])
     expect(existsSync(outPath)).toBe(true)
-    const svg = readFileSync(outPath, "utf8")
-    expect(svg).toContain("<svg")
-    expect(svg).toContain("data:image/png;base64,")
+    const content = readFileSync(outPath)
+    if (first.written[0].endsWith(".png")) {
+      expect([...content.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
+    } else {
+      const svg = content.toString("utf8")
+      expect(svg).toContain("<svg")
+      expect(svg).toContain("data:image/png;base64,")
+    }
 
-    const second = exportExcalidrawDiagrams({ vaultRoot, outDir })
+    const second = await exportExcalidrawDiagrams({ vaultRoot, outDir })
     expect(second.written).toEqual([])
     expect(second.skipped).toBe(1)
   })

@@ -55,6 +55,12 @@ jobs:
         run: bun install --frozen-lockfile
         working-directory: ${{ env.BUILD_PATH }}
 
+      # Chromium drives the official Excalidraw exporter during the
+      # build (#60); without it, drawings fall back to SVG.
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+        working-directory: ${{ env.BUILD_PATH }}
+
       - name: Check movement encoding and starter exercises
         run: bun run test:movement
         working-directory: ${{ env.BUILD_PATH }}

@@ -31,14 +31,15 @@ import { parsePreviewFlag } from "./src/lib/preview"
 const BASE_PATH = process.env.BASE_PATH || "/"
 const PREVIEW = parsePreviewFlag(process.env.PREVIEW)
 
-// Vault Excalidraw drawings are pre-exported to SVG before anything
-// bundles them (#1). Runs on every build (including the deploy workflow's
-// direct `astro build`) and at dev-server startup; unchanged drawings
-// are skipped by mtime, and dev edits reload the page.
+// Vault Excalidraw drawings are pre-exported (official-exporter PNGs,
+// SVG fallback) before anything bundles them (#1, #60). Runs on every
+// build (including the deploy workflow's direct `astro build`) and at
+// dev-server startup; unchanged drawings are skipped by mtime, and dev
+// edits reload the page.
 function excalidrawExport(): AstroIntegration {
-  const generate = () => {
+  const generate = async () => {
     try {
-      const result = exportExcalidrawDiagrams({
+      const result = await exportExcalidrawDiagrams({
         vaultRoot: contentRoot,
         outDir: resolve(process.cwd(), "public/excalidraw"),
       })
@@ -54,13 +55,19 @@ function excalidrawExport(): AstroIntegration {
   return {
     name: "excalidraw-export",
     hooks: {
+      // Generate at config:setup so files exist before any Markdown
+      // transform resolves embed URLs; build:start is an idempotent
+      // safety net. (playwright/esbuild are static imports in
+      // export.ts, so they are already loaded with the config graph.)
       "astro:config:setup": generate,
-      "astro:server:setup": ({ server }) => {
-        generate()
+      "astro:build:start": generate,
+      "astro:server:setup": async ({ server }) => {
+        await generate()
         server.watcher.on("change", (file) => {
           if (isExcalidrawFilename(basename(file))) {
-            generate()
-            server.ws.send({ type: "full-reload", path: "*" })
+            void generate().then(() =>
+              server.ws.send({ type: "full-reload", path: "*" }),
+            )
           }
         })
       },
