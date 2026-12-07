@@ -14,9 +14,9 @@ import SubjectCard from "@/components/SubjectCard.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
 import {
   getAllSubjectEntries,
-  getSubjectBySlug,
-  getSubjectEntrySlug,
   getSubjectDescription,
+  getSubjectEntrySlug,
+  getSubjectForEntry,
   getSubjectNotes,
   getSubjectPath,
   getSubjectSlug,
@@ -45,8 +45,10 @@ const description = getSubjectDescription(entry)
 const subjectSlug = getSubjectSlug(entry)
 const overview = isSubjectIndex(entry)
   ? entry
-  : await getSubjectBySlug(subjectSlug)
-const notes = isSubjectIndex(entry) ? await getSubjectNotes(subjectSlug) : []
+  : await getSubjectForEntry(entry)
+const notes = isSubjectIndex(entry)
+  ? await getSubjectNotes(getSubjectEntrySlug(entry))
+  : []
 const { Content, headings, remarkPluginFrontmatter } = await render(entry)
 const hasExpressiveCode = (
   remarkPluginFrontmatter as { hasExpressiveCode?: boolean }
@@ -63,13 +65,10 @@ const sections = [
     headings: headings.filter(({ depth }) => depth >= 2 && depth <= 4),
   },
 ]
-const crumbs = isSubjectIndex(entry)
+const crumbs = isSubjectIndex(entry) || !overview
   ? [{ label: title, href: getSubjectPath(entry) }]
   : [
-      {
-        label: overview ? getSubjectTitle(overview) : subjectSlug,
-        href: overview ? getSubjectPath(overview) : `/subjects/${subjectSlug}/`,
-      },
+      { label: getSubjectTitle(overview), href: getSubjectPath(overview) },
       { label: title, href: getSubjectPath(entry) },
     ]
 ---
