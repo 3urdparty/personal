@@ -1,6 +1,12 @@
 /*
  * Pagefind searchbox theme mapping (#14). Shared by the /search page
  * and the ⌘K command palette so both follow the site palette.
+ *
+ * The base rule uses the site's light-dark() tokens, but inside
+ * Pagefind's shadow DOM those resolve against the component's own
+ * (OS-driven) color-scheme, not the site's manually toggled theme —
+ * so dark mode must be pinned with explicit values keyed off the
+ * theme attribute/media query, or the input stays white (#search-dark).
  */
 
 pagefind-searchbox {
@@ -17,4 +23,39 @@ pagefind-searchbox {
   --pf-shadow-lg: none;
   --pf-shadow-md: none;
   --pf-shadow-sm: none;
+}
+
+:root[data-theme="light"] pagefind-searchbox {
+  --pf-background: #fcfcfc;
+  --pf-border: #d9d9d9;
+  --pf-border-focus: #111111;
+  --pf-text: #111111;
+  --pf-text-secondary: #111111;
+  --pf-text-muted: #646464;
+  --pf-hover: #f0f0f0;
+  --pf-mark: #e8e8e8;
+}
+
+:root[data-theme="dark"] pagefind-searchbox {
+  --pf-background: #191919;
+  --pf-border: #3a3a3a;
+  --pf-border-focus: #eeeeee;
+  --pf-text: #eeeeee;
+  --pf-text-secondary: #eeeeee;
+  --pf-text-muted: #a3a3a3;
+  --pf-hover: #222222;
+  --pf-mark: #333333;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) pagefind-searchbox {
+    --pf-background: #191919;
+    --pf-border: #3a3a3a;
+    --pf-border-focus: #eeeeee;
+    --pf-text: #eeeeee;
+    --pf-text-secondary: #eeeeee;
+    --pf-text-muted: #a3a3a3;
+    --pf-hover: #222222;
+    --pf-mark: #333333;
+  }
 }

@@ -14,7 +14,6 @@ export const SITE = {
 
 export const NAVIGATION = [
   { href: "/posts", label: "Blog" },
-  { href: "/search", label: "Search" },
   { href: "/subjects", label: "Wiki" },
   { href: "/projects", label: "Projects" },
   { href: "/publications", label: "Publications" },
