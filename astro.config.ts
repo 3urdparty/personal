@@ -18,6 +18,7 @@ import { rehypeBasePath } from "./src/plugins/rehype-base-path"
 import { rehypeTableScroll } from "./src/plugins/rehype-table-scroll"
 import { bjjNoteLinks } from "./src/plugins/bjj-note-links"
 import { remarkMermaid } from "./src/plugins/remark-mermaid"
+import { remarkPrism } from "./src/plugins/remark-prism"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 import { contentRoot } from "./src/lib/content-root"
@@ -105,6 +106,7 @@ export default defineConfig({
       mdastPlugins: [
         remarkObsidianAttachments,
         remarkMermaid,
+        remarkPrism,
         remarkReadingTime,
         calloutDirective,
         inlineExpressiveCode,
