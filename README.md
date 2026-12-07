@@ -37,3 +37,11 @@ explicitly public — `private: false` or `draft: false` — and neither flag
 marks it hidden. This covers both the local vault (`private:`) and the
 vault checkout used in CI (`draft:`), which have diverged; e.g. Arach9 is
 `private: false` locally and `draft: false` in CI.
+
+## Analytics
+
+The site supports privacy-friendly analytics via [GoatCounter](https://www.goatcounter.com)
+(free for personal sites, cookieless). To enable it, create a free
+GoatCounter account and set `goatCounterCode` in `src/site.config.ts` to
+your site code. Until then no analytics script is loaded, and preview
+builds never load it.

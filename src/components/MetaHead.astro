@@ -1,6 +1,7 @@
 ---
 import sansWoff2 from "@/assets/fonts/IBMPlexSans-VariableFont_wdth,wght.woff2?url"
 import sansItalicWoff2 from "@/assets/fonts/IBMPlexSans-Italic-VariableFont_wdth,wght.woff2?url"
+import Analytics from "@/components/Analytics.astro"
 import { SITE } from "@/consts"
 import { withBase } from "@/utils/path"
 
@@ -85,4 +86,6 @@ const base = Astro.site ?? new URL(Astro.url.origin)
   </script>
 
   <slot />
+
+  <Analytics />
 </head>

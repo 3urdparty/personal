@@ -86,12 +86,24 @@ export const ABOUT = {
   ],
 } as const
 
+/**
+ * Privacy-friendly analytics (#18) via GoatCounter: free for personal
+ * sites, cookieless, and no fingerprinting. Create a free account at
+ * https://www.goatcounter.com and set `goatCounterCode` to your site
+ * code (your GoatCounter subdomain). Until then, no analytics script is
+ * loaded anywhere on the site.
+ */
+export const ANALYTICS = {
+  goatCounterCode: null as string | null,
+}
+
 export const siteConfig = {
   site: SITE,
   navigation: NAVIGATION,
   socials: SOCIALS,
   dictionaryEntry: DICTIONARY_ENTRY,
   about: ABOUT,
+  analytics: ANALYTICS,
   sortPostsByUpdatedDate: false,
   comments: {
     repo: "3urdparty/personal",

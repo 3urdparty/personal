@@ -1,0 +1,22 @@
+---
+import { ANALYTICS } from "@/consts"
+import { isDraftPreviewBuild } from "@/lib/preview"
+
+// Accept either a bare site code ("mysite"), a subdomain
+// ("mysite.goatcounter.com"), or a full count URL, and reduce it to the
+// bare code so the script tag below is always well-formed.
+const rawCode = ANALYTICS.goatCounterCode?.trim() ?? ""
+const code = rawCode
+  .replace(/^https?:\/\//i, "")
+  .replace(/\.goatcounter\.com(?:\/.*)?$/i, "")
+  .replace(/\/.*$/, "")
+  .trim()
+---
+
+{!isDraftPreviewBuild && code && (
+    <script
+      data-goatcounter={`https://${code}.goatcounter.com/count`}
+      async
+      src="//gc.zgo.at/count.js"
+    />
+  )}
