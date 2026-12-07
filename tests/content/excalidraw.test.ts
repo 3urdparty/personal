@@ -1,10 +1,10 @@
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { compressToBase64 } from "lz-string"
-import { mdxToJs } from "satteri"
+import { markdownToHtml, mdxToJs } from "satteri"
 import { pathToFileURL } from "node:url"
 import { contentRoot } from "../../src/lib/content-root"
 import { exportExcalidrawDiagrams } from "../../src/lib/excalidraw/export"
@@ -14,7 +14,10 @@ import {
   type ExcalidrawScene,
 } from "../../src/lib/excalidraw/parse"
 import { sceneToSvg } from "../../src/lib/excalidraw/render"
-import { remarkObsidianAttachments } from "../../src/plugins/remark-obsidian-attachments"
+import {
+  remarkObsidianAttachments,
+  resolveExcalidrawAssetUrl,
+} from "../../src/plugins/remark-obsidian-attachments"
 
 const scene: ExcalidrawScene = {
   type: "excalidraw",
@@ -246,6 +249,76 @@ describe("Excalidraw embeds in prose (#1)", () => {
     )
     expect(code).toContain("ExcalidrawDiagram")
     expect(code).toContain("Projections again")
+  })
+})
+
+describe("resolveExcalidrawAssetUrl (#1 follow-up)", () => {
+  const publicDir = mkdtempSync(join(tmpdir(), "excalidraw-assets-"))
+
+  afterAll(() => rmSync(publicDir, { recursive: true, force: true }))
+
+  test("matches generated assets by slugified stem, with or without .md", async () => {
+    await writeFile(
+      join(publicDir, "16-projections-2026-11-28-09-07-17.svg"),
+      "<svg/>",
+    )
+    await writeFile(join(publicDir, "stator.svg"), "<svg/>")
+    expect(
+      resolveExcalidrawAssetUrl(
+        "Attachments/Media/16 - Projections 2026-11-28 09.07.17.excalidraw.md",
+        publicDir,
+      ),
+    ).toBe("/excalidraw/16-projections-2026-11-28-09-07-17.svg")
+    expect(
+      resolveExcalidrawAssetUrl(
+        "Attachments/Media/stator.excalidraw",
+        publicDir,
+      ),
+    ).toBe("/excalidraw/stator.svg")
+    expect(
+      resolveExcalidrawAssetUrl(
+        "Attachments/Media/missing.excalidraw",
+        publicDir,
+      ),
+    ).toBeUndefined()
+  })
+})
+
+describe("Excalidraw embeds swallowed into math nodes (#1 follow-up)", () => {
+  const svgRelPath = "excalidraw/16-projections-2026-11-28-09-07-17.svg"
+  const svgAbsPath = join(process.cwd(), "public", svgRelPath)
+  let createdSvg = false
+
+  beforeAll(async () => {
+    if (!existsSync(svgAbsPath)) {
+      createdSvg = true
+      await mkdir(join(process.cwd(), "public/excalidraw"), {
+        recursive: true,
+      })
+      await writeFile(svgAbsPath, "<svg/>")
+    }
+  })
+
+  afterAll(async () => {
+    if (createdSvg) await rm(svgAbsPath, { force: true })
+  })
+
+  test("converts a wiki embed after an unmatched $ when math is enabled", async () => {
+    const source = [
+      "It costs $5 here.",
+      "",
+      "![[Attachments/Media/16 - Projections 2026-11-28 09.07.17.excalidraw]]",
+      "",
+      "Done.",
+    ].join("\n")
+    const result = markdownToHtml(source, {
+      features: { math: true, directive: true, rawHtml: true },
+      mdastPlugins: [remarkObsidianAttachments],
+      fileURL: pathToFileURL(join(contentRoot, "Blog/math-embed-fixture.md")),
+    })
+    const html = (result as { html: string }).html
+    expect(html).toContain("/excalidraw/16-projections-2026-11-28-09-07-17.svg")
+    expect(html).not.toContain("![[Attachments/Media/16 - Projections")
   })
 })
 

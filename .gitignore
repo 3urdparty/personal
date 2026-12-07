@@ -26,4 +26,4 @@ pnpm-debug.log*
 /.vault-content
 
 # Excalidraw SVGs pre-exported from the vault at build time (#1)
-/src/assets/excalidraw/
+/public/excalidraw/

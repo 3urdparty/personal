@@ -4,6 +4,7 @@ import {
   readFileSync,
   readdirSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs"
 import { basename, extname, join, resolve } from "node:path"
@@ -21,11 +22,13 @@ import { sceneToSvg, type ResolvedImage } from "./render"
  *
  * The vault holds the `.excalidraw.md` sources; the site build converts
  * them here (via the Astro integration in astro.config.ts, and manually
- * with `bun run export:excalidraw`) into `src/assets/excalidraw/*.svg`,
- * which `ExcalidrawDiagram` embeds. Exports are skipped while the output
- * is newer than the source, so repeat builds only convert changed
- * drawings. Files that fail to parse are reported but never break the
- * rest of the build.
+ * with `bun run export:excalidraw`) into `public/excalidraw/*.svg` at
+ * stable URLs, which embeds reference directly (the MDX
+ * `ExcalidrawDiagram` component and plain-Markdown `<img>` fallbacks).
+ * Exports are skipped while the output is newer than the source, so
+ * repeat builds only convert changed drawings, and outputs whose
+ * sources disappeared are removed. Files that fail to parse are
+ * reported but never break the rest of the build.
  */
 
 export type ExportResult = {
@@ -134,6 +137,7 @@ export function exportExcalidrawDiagrams(opts: {
   const failures: string[] = []
   let skipped = 0
   const usedNames = new Map<string, number>()
+  const expectedNames = new Set<string>()
 
   mkdirSync(outDir, { recursive: true })
 
@@ -143,6 +147,7 @@ export function exportExcalidrawDiagrams(opts: {
     const seen = usedNames.get(stem) ?? 0
     usedNames.set(stem, seen + 1)
     const outName = seen === 0 ? `${stem}.svg` : `${stem}-${seen + 1}.svg`
+    expectedNames.add(outName)
     const outPath = join(outDir, outName)
 
     try {
@@ -186,6 +191,13 @@ export function exportExcalidrawDiagrams(opts: {
       written.push(outName)
     } catch {
       failures.push(basename(sourcePath))
+    }
+  }
+
+  // Remove outputs whose sources disappeared or were renamed.
+  for (const entry of readdirSync(outDir)) {
+    if (entry.endsWith(".svg") && !expectedNames.has(entry)) {
+      unlinkSync(join(outDir, entry))
     }
   }
 

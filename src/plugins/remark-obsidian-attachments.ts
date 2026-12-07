@@ -1,9 +1,20 @@
 import { existsSync, readdirSync } from "node:fs"
-import { basename, dirname, extname, relative, resolve, sep } from "node:path"
+import {
+  basename,
+  dirname,
+  extname,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path"
 import { fileURLToPath } from "node:url"
 import type { Image, Link, Text } from "mdast"
 import { defineMdastPlugin, type MdastVisitorContext } from "satteri"
 import { contentRoot } from "../lib/content-root"
+import { excalidrawStem } from "../lib/excalidraw/parse"
+import { renderDisplayMath, renderInlineMath } from "../lib/math"
+import { slugifySegment } from "../lib/related"
 const attachmentRoots = [
   resolve(contentRoot, "Attachments/Media"),
   resolve(contentRoot, "Attachments"),
@@ -181,6 +192,102 @@ function explicitWikiAlt(value: string): string | undefined {
   return splitTarget(value).options.find((option) => !/^\d+$/.test(option))
 }
 
+// Generated Excalidraw SVGs live at stable public URLs
+// (`/excalidraw/<stem>.svg`, exported from the vault at build time —
+// see src/lib/excalidraw/export.ts), so the Markdown path can reference
+// them deterministically; rehypeBasePath prefixes the site base. The
+// MDX component uses the same URLs.
+export function resolveExcalidrawAssetUrl(
+  targetPath: string,
+  publicDir: string = resolve(process.cwd(), "public/excalidraw"),
+): string | undefined {
+  const stem = `${slugifySegment(excalidrawStem(basename(targetPath)))}.svg`
+  return existsSync(join(publicDir, stem)) ? `/excalidraw/${stem}` : undefined
+}
+
+const escapeAttr = (value: string) =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+
+/**
+ * Plain-Markdown fallback for Excalidraw embeds (#1 follow-up): real
+ * vault notes are mostly `.md`, where Astro components are unavailable,
+ * so emit a lazy `<img>` pointing at the generated SVG asset instead
+ * of leaving the wiki markup literal in the page.
+ */
+function excalidrawImgHtml(
+  targetPath: string,
+  alt: string,
+  width?: number,
+): string | null {
+  const url = resolveExcalidrawAssetUrl(targetPath)
+  if (!url) return null
+  const widthAttr = width ? ` width="${width}"` : ""
+  return `<img src="${url}" alt="${escapeAttr(alt)}"${widthAttr} loading="lazy">`
+}
+
+/**
+ * Excalidraw embeds swallowed into math nodes (#1 follow-up): with the
+ * parser's math feature on, an unmatched `$` earlier in a note turns
+ * following paragraphs into inlineMath/math values, so text/image
+ * visitors never see the embeds (they rendered literally). Split such
+ * values around resolved embeds, render the math segments with Temml
+ * (as temmlMath would), and splice in the embed HTML.
+ */
+function excalidrawEmbedHtmlFromMath(
+  value: string,
+  source: string,
+  sourceFormat: string | undefined,
+  display: boolean,
+): string | null {
+  if (!/excalidraw/i.test(value)) return null
+  const renderMath = display ? renderDisplayMath : renderInlineMath
+  const embedRe =
+    /(!?)\[\[([^\]]*?\.excalidraw(?:\.md)?(?:\|[^\]]*)?)\]\]|!\[([^\]]*)\]\(([^)]*?\.excalidraw(?:\.md)?[^)]*)\)/gi
+
+  type Segment = { start: number; end: number; html: string }
+  const segments: Segment[] = []
+  for (const match of value.matchAll(embedRe)) {
+    const isWiki = match[2] !== undefined
+    const details = isWiki
+      ? imageDetails(match[2])
+      : imageDetails(`${match[4]}|${match[3] ?? ""}`)
+    const target = isExcalidrawName(details.path)
+      ? resolveExcalidraw(details.path, source)
+      : null
+    if (!target) continue
+    const html =
+      sourceFormat === "mdx"
+        ? componentEmbed(
+            target,
+            "ExcalidrawDiagram",
+            isWiki ? explicitWikiAlt(match[2]) : match[3]?.trim() || undefined,
+          )
+        : excalidrawImgHtml(target, details.alt, details.width)
+    if (html) {
+      segments.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        html,
+      })
+    }
+  }
+  if (segments.length === 0) return null
+
+  let html = ""
+  let cursor = 0
+  for (const segment of segments) {
+    html += renderMath(value.slice(cursor, segment.start))
+    html += segment.html
+    cursor = segment.end
+  }
+  html += renderMath(value.slice(cursor))
+  return html
+}
+
 const headingFragment = (heading?: string) =>
   heading ? `#${slugPart(heading)}` : ""
 
@@ -194,14 +301,22 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
     const excalidrawTarget = isExcalidrawName(details.path)
       ? resolveExcalidraw(details.path, source)
       : null
-    if (excalidrawTarget && ctx.sourceFormat === "mdx") {
-      return {
-        raw: componentEmbed(
-          excalidrawTarget,
-          "ExcalidrawDiagram",
-          explicitWikiAlt(onlyToken[2]),
-        ),
+    if (excalidrawTarget) {
+      if (ctx.sourceFormat === "mdx") {
+        return {
+          raw: componentEmbed(
+            excalidrawTarget,
+            "ExcalidrawDiagram",
+            explicitWikiAlt(onlyToken[2]),
+          ),
+        }
       }
+      const img = excalidrawImgHtml(
+        excalidrawTarget,
+        details.alt,
+        details.width,
+      )
+      if (img) return { raw: img }
     }
     const target = resolveAttachment(details.path, source)
     if (target) {
@@ -248,12 +363,20 @@ function replaceWikiMarkup(node: Readonly<Text>, ctx: MdastVisitorContext) {
         const excalidrawTarget = isExcalidrawName(details.path)
           ? resolveExcalidraw(details.path, source)
           : null
-        if (excalidrawTarget && ctx.sourceFormat === "mdx") {
-          return componentEmbed(
+        if (excalidrawTarget) {
+          if (ctx.sourceFormat === "mdx") {
+            return componentEmbed(
+              excalidrawTarget,
+              "ExcalidrawDiagram",
+              explicitWikiAlt(value),
+            )
+          }
+          const img = excalidrawImgHtml(
             excalidrawTarget,
-            "ExcalidrawDiagram",
-            explicitWikiAlt(value),
+            details.alt,
+            details.width,
           )
+          if (img) return img
         }
         const target = resolveAttachment(details.path, source)
         if (target) {
@@ -300,14 +423,25 @@ export const remarkObsidianAttachments = defineMdastPlugin({
     const excalidrawTarget = isExcalidrawName(rawPath)
       ? resolveExcalidraw(rawPath, source)
       : null
-    if (excalidrawTarget && ctx.sourceFormat === "mdx") {
-      return {
-        raw: componentEmbed(
-          excalidrawTarget,
-          "ExcalidrawDiagram",
-          node.alt?.trim() ? node.alt : undefined,
-        ),
+    if (excalidrawTarget) {
+      if (ctx.sourceFormat === "mdx") {
+        return {
+          raw: componentEmbed(
+            excalidrawTarget,
+            "ExcalidrawDiagram",
+            node.alt?.trim() ? node.alt : undefined,
+          ),
+        }
       }
+      const details = imageDetails(`${rawPath}|${node.alt ?? ""}`)
+      const img = excalidrawImgHtml(
+        excalidrawTarget,
+        node.alt?.trim()
+          ? details.alt
+          : basename(rawPath, extname(rawPath)).replaceAll("-", " "),
+        details.width,
+      )
+      if (img) return { rawHtml: img }
     }
 
     const target = resolveAttachment(rawPath, source)
@@ -356,5 +490,26 @@ export const remarkObsidianAttachments = defineMdastPlugin({
     const target = resolveNote(rawPath, fileURLToPath(ctx.fileURL))
     const url = target ? noteUrl(target) : undefined
     if (url) ctx.setProperty(node, "url", `${url}${headingFragment(heading)}`)
+  },
+  inlineMath(node, ctx) {
+    if (!ctx.fileURL) return
+    const html = excalidrawEmbedHtmlFromMath(
+      node.value,
+      fileURLToPath(ctx.fileURL),
+      ctx.sourceFormat,
+      false,
+    )
+    if (html) return { type: "html", value: html }
+  },
+  math(node, ctx) {
+    if (!ctx.fileURL) return
+    const inner = excalidrawEmbedHtmlFromMath(
+      node.value,
+      fileURLToPath(ctx.fileURL),
+      ctx.sourceFormat,
+      true,
+    )
+    if (inner)
+      return { type: "html", value: `<math-display>${inner}</math-display>` }
   },
 })

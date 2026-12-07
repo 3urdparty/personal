@@ -40,7 +40,7 @@ function excalidrawExport(): AstroIntegration {
     try {
       const result = exportExcalidrawDiagrams({
         vaultRoot: contentRoot,
-        outDir: resolve(process.cwd(), "src/assets/excalidraw"),
+        outDir: resolve(process.cwd(), "public/excalidraw"),
       })
       if (result.failures.length > 0) {
         console.warn(
