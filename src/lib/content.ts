@@ -18,15 +18,18 @@ export async function getPosts(): Promise<CollectionEntry<"post">[]> {
   )
 }
 
+export { paginatePosts, POSTS_PER_PAGE } from "@/lib/pagination"
+
 export async function getSubposts(): Promise<
   Map<string, CollectionEntry<"post">[]>
 > {
   const posts = (await getRegularPosts()).filter(
     ({ id }) => id.includes("/") && !id.endsWith("/index"),
   )
-  posts.sort((a, b) =>
-    (a.data.order ?? Infinity) - (b.data.order ?? Infinity) ||
-    a.data.publishDate.getTime() - b.data.publishDate.getTime(),
+  posts.sort(
+    (a, b) =>
+      (a.data.order ?? Infinity) - (b.data.order ?? Infinity) ||
+      a.data.publishDate.getTime() - b.data.publishDate.getTime(),
   )
   return Map.groupBy(posts, (post) => post.id.split("/")[0])
 }

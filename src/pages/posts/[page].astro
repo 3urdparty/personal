@@ -1,0 +1,34 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import PostList from "@/components/PostList.astro"
+import Layout from "@/layouts/Layout.astro"
+import { getPosts, paginatePosts } from "@/lib/content"
+import type { PostEntry } from "@/data/post"
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  const { totalPages } = paginatePosts(posts, 1)
+  const paths = []
+  for (let page = 2; page <= totalPages; page++) {
+    const { items, currentPage } = paginatePosts(posts, page)
+    paths.push({
+      params: { page: String(page) },
+      props: { posts: items, currentPage, totalPages },
+    })
+  }
+  return paths
+}
+
+type Props = {
+  posts: PostEntry[]
+  currentPage: number
+  totalPages: number
+}
+
+const { posts, currentPage, totalPages } = Astro.props
+---
+
+<Layout>
+  <MetaPage slot="head" title={`Blog — page ${currentPage}`} />
+  <PostList posts={posts} currentPage={currentPage} totalPages={totalPages} />
+</Layout>
