@@ -1,6 +1,7 @@
 import { SITE } from "@/consts"
 import {
   getAllPosts,
+  getAllProjectLogs,
   getPostTags,
   getRegularPosts,
   sortMDByDate,
@@ -19,6 +20,16 @@ export async function getPosts(): Promise<CollectionEntry<"post">[]> {
 }
 
 export { paginatePosts, POSTS_PER_PAGE } from "@/lib/pagination"
+
+/**
+ * Everything listed on `/posts`: regular posts interleaved with visible
+ * project logs, newest first (#38). Listing-only by design — post routes,
+ * series handling, and RSS keep using `getPosts()`/`getAllPosts()`.
+ */
+export async function getPostsAndProjectLogs(): Promise<PostEntry[]> {
+  const [posts, logs] = await Promise.all([getPosts(), getAllProjectLogs()])
+  return sortMDByDate([...posts, ...logs])
+}
 
 export async function getSubposts(): Promise<
   Map<string, CollectionEntry<"post">[]>

@@ -1,15 +1,27 @@
 ---
 import { formatDate } from "@/lib/utils"
-import { getPostHref, getPostTags, type PostEntry } from "@/data/post"
+import {
+  getPostHref,
+  getPostTags,
+  getProjectSlugFromLog,
+  isProjectLog,
+  type PostEntry,
+} from "@/data/post"
+import { getProjectBySlug, getProjectHref } from "@/data/project"
+import { withBase } from "@/utils/path"
 import { Image } from "astro:assets"
 import { getEntries } from "astro:content"
 
-type Props = { post: PostEntry }
+type Props = { post: PostEntry; showProjectChip?: boolean }
 
-const { post } = Astro.props
+const { post, showProjectChip = true } = Astro.props
 const authors = await getEntries(post.data.authors)
 const href = getPostHref(post)
 const tags = getPostTags(post)
+const projectEntry = isProjectLog(post)
+  ? await getProjectBySlug(getProjectSlugFromLog(post))
+  : undefined
+const showChip = showProjectChip && isProjectLog(post)
 ---
 
 <li>
@@ -19,6 +31,18 @@ const tags = getPostTags(post)
       </a>
     )}
   <entry-info>
+    {showChip && (
+        <a
+          class="project-chip"
+          href={
+            projectEntry
+              ? getProjectHref(projectEntry)
+              : withBase(`/projects/${getProjectSlugFromLog(post)}/`)
+          }
+        >
+          {projectEntry?.data.title ?? getProjectSlugFromLog(post)}
+        </a>
+      )}
     <a href={href}>{post.data.title}</a>
     <entry-meta>
       {authors.length > 0 && (
@@ -74,6 +98,19 @@ const tags = getPostTags(post)
     entry-info {
       display: flex;
       flex-direction: column;
+
+      .project-chip {
+        align-self: flex-start;
+        margin-block-end: var(--space-3xs);
+        padding: var(--space-3xs) var(--space-2xs);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        background: var(--muted);
+        color: var(--foreground);
+        font-size: var(--step--2);
+        font-weight: var(--font-weight-medium);
+        line-height: 1.4;
+      }
 
       > a {
         font-size: var(--step-1);

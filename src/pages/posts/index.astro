@@ -2,9 +2,12 @@
 import MetaPage from "@/components/MetaPage.astro"
 import PostList from "@/components/PostList.astro"
 import Layout from "@/layouts/Layout.astro"
-import { getPosts, paginatePosts } from "@/lib/content"
+import { getPostsAndProjectLogs, paginatePosts } from "@/lib/content"
 
-const { items, currentPage, totalPages } = paginatePosts(await getPosts(), 1)
+const { items, currentPage, totalPages } = paginatePosts(
+  await getPostsAndProjectLogs(),
+  1,
+)
 ---
 
 <Layout>
