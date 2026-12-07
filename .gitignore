@@ -24,3 +24,6 @@ pnpm-debug.log*
 
 # Local Obsidian vault checkout (CI clones the vault here)
 /.vault-content
+
+# Excalidraw SVGs pre-exported from the vault at build time (#1)
+/src/assets/excalidraw/

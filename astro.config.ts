@@ -1,4 +1,5 @@
-import { resolve } from "node:path"
+import { basename, resolve } from "node:path"
+import type { AstroIntegration } from "astro"
 import { defineConfig } from "astro/config"
 import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
@@ -20,10 +21,49 @@ import { remarkMermaid } from "./src/plugins/remark-mermaid"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 import { contentRoot } from "./src/lib/content-root"
+import { exportExcalidrawDiagrams } from "./src/lib/excalidraw/export"
+import { isExcalidrawFilename } from "./src/lib/excalidraw/parse"
 import { parsePreviewFlag } from "./src/lib/preview"
 
 const BASE_PATH = process.env.BASE_PATH || "/"
 const PREVIEW = parsePreviewFlag(process.env.PREVIEW)
+
+// Vault Excalidraw drawings are pre-exported to SVG before anything
+// bundles them (#1). Runs on every build (including the deploy workflow's
+// direct `astro build`) and at dev-server startup; unchanged drawings
+// are skipped by mtime, and dev edits reload the page.
+function excalidrawExport(): AstroIntegration {
+  const generate = () => {
+    try {
+      const result = exportExcalidrawDiagrams({
+        vaultRoot: contentRoot,
+        outDir: resolve(process.cwd(), "src/assets/excalidraw"),
+      })
+      if (result.failures.length > 0) {
+        console.warn(
+          `[excalidraw] ${result.failures.length} drawing(s) failed to export: ${result.failures.join(", ")}`,
+        )
+      }
+    } catch (error) {
+      console.warn("[excalidraw] export failed:", error)
+    }
+  }
+  return {
+    name: "excalidraw-export",
+    hooks: {
+      "astro:config:setup": generate,
+      "astro:server:setup": ({ server }) => {
+        generate()
+        server.watcher.on("change", (file) => {
+          if (isExcalidrawFilename(basename(file))) {
+            generate()
+            server.ws.send({ type: "full-reload", path: "*" })
+          }
+        })
+      },
+    },
+  }
+}
 
 export default defineConfig({
   site: "https://3urdparty.github.io",
@@ -43,6 +83,7 @@ export default defineConfig({
     server: { strictPort: true },
   },
   integrations: [
+    excalidrawExport(),
     mdx(),
     // Preview builds are review artifacts, not public releases: omit the
     // sitemap entirely so no URL (drafts included) is announced anywhere.

@@ -8,6 +8,7 @@ import TableOfContents from "@/components/TableOfContents.astro"
 import Giscus from "@/components/Giscus.astro"
 import Mermaid from "@/components/Mermaid.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
+import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { getPostHref, getPostPath, getPostSlug } from "@/data/post"
 import Layout from "@/layouts/Layout.astro"
@@ -167,7 +168,7 @@ if (post.id !== parent.id) {
           </post-banner>
         )}
         <prose-content>
-          <Content components={{ AttachmentVideo, AttachmentPdf }} />
+          <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram }} />
         </prose-content>
       </article>
     ))}
