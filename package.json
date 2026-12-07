@@ -6,7 +6,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "astro dev stop; astro dev --host 127.0.0.1 --port 4321",
+    "dev": "astro dev stop; rm -rf node_modules/.astro; astro dev --host 127.0.0.1 --port 4321",
     "build": "astro check && astro build && node scripts/check-movement-build.mjs",
     "build:preview": "PREVIEW=1 bun run build",
     "preview": "astro preview",

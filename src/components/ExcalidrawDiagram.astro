@@ -1,28 +1,23 @@
 ---
+import { existsSync } from "node:fs"
+import { join, resolve } from "node:path"
 import { slugifySegment } from "@/lib/related"
+import { withBase } from "@/utils/path"
 
 type Props = {
   name: string
   title?: string
 }
 
-// SVGs pre-exported from the vault by the build integration (see
-// src/lib/excalidraw/export.ts); generated files live in src/assets.
-const diagrams = import.meta.glob("../assets/excalidraw/*.svg", {
-  eager: true,
-  query: "?url&no-inline",
-  import: "default",
-}) as Record<string, string>
-
 const { name, title } = Astro.props
 const stem = slugifySegment(name.replace(/\.excalidraw(?:\.md)?$/i, ""))
-const src = Object.entries(diagrams).find(([path]) =>
-  path.endsWith(`/${stem}.svg`),
-)?.[1]
+const src = withBase(`/excalidraw/${stem}.svg`)
 
-if (!src)
+if (
+  !existsSync(join(resolve(process.cwd(), "public/excalidraw"), `${stem}.svg`))
+)
   throw new Error(
-    `Excalidraw diagram not exported: ${name} (vault sources are converted to src/assets/excalidraw during the build; run bun run export:excalidraw to pre-export manually)`,
+    `Excalidraw diagram not exported: ${name} (vault sources are converted to public/excalidraw during the build; run bun run export:excalidraw to pre-export manually)`,
   )
 
 const label =

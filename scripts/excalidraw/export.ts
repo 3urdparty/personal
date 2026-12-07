@@ -10,7 +10,7 @@ import { contentRoot } from "../../src/lib/content-root"
  */
 const result = exportExcalidrawDiagrams({
   vaultRoot: contentRoot,
-  outDir: resolve(process.cwd(), "src/assets/excalidraw"),
+  outDir: resolve(process.cwd(), "public/excalidraw"),
 })
 
 console.log(
