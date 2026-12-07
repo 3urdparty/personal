@@ -1,5 +1,6 @@
 ---
 import Logo from "@/assets/logo.svg"
+import SearchPalette from "@/components/SearchPalette.astro"
 import ThemeToggle from "@/components/ThemeToggle.astro"
 import { NAVIGATION, SITE } from "@/consts"
 import { normalizePath } from "@/lib/utils"
@@ -67,6 +68,7 @@ const section = navigation.find(
     </nav>
   </sidebar-inner>
   <sidebar-toggle>
+    <SearchPalette />
     <ThemeToggle />
     <slot name="actions" />
   </sidebar-toggle>
