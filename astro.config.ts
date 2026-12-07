@@ -2,6 +2,7 @@ import { basename, resolve } from "node:path"
 import type { AstroIntegration } from "astro"
 import { defineConfig } from "astro/config"
 import mdx from "@astrojs/mdx"
+import partytown from "@astrojs/partytown"
 import pagefind from "astro-pagefind"
 import sitemap from "@astrojs/sitemap"
 import { satteri } from "@astrojs/markdown-satteri"
@@ -85,6 +86,11 @@ export default defineConfig({
   },
   integrations: [
     excalidrawExport(),
+    // Third-party scripts marked type="text/partytown" (currently the
+    // GoatCounter analytics tag) run in a web worker off the main
+    // thread (#8). First-party/inline scripts and Giscus (needs
+    // main-thread iframe/postMessage handling) stay on the main thread.
+    partytown(),
     pagefind(),
     mdx(),
     // Preview builds are review artifacts, not public releases: omit the

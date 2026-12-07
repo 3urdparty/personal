@@ -4,7 +4,8 @@ import { isDraftPreviewBuild } from "@/lib/preview"
 
 // Accept either a bare site code ("mysite"), a subdomain
 // ("mysite.goatcounter.com"), or a full count URL, and reduce it to the
-// bare code so the script tag below is always well-formed.
+// bare code so the script tag below is always well-formed. The tag is
+// marked type="text/partytown" so it runs in a web worker (#8).
 const rawCode = ANALYTICS.goatCounterCode?.trim() ?? ""
 const code = rawCode
   .replace(/^https?:\/\//i, "")
@@ -15,6 +16,7 @@ const code = rawCode
 
 {!isDraftPreviewBuild && code && (
     <script
+      type="text/partytown"
       data-goatcounter={`https://${code}.goatcounter.com/count`}
       async
       src="//gc.zgo.at/count.js"
