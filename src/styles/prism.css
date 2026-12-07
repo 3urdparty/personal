@@ -1,0 +1,112 @@
+/*
+ * Prism token theme for opt-in Prism code blocks (#2, ```prism:lang).
+ * Palette follows the GitHub light/dark themes Expressive Code uses, so
+ * Prism blocks sit comfortably next to EC blocks on the same page.
+ */
+
+pre.prism-block {
+  background: color-mix(in oklab, var(--muted) 25%, transparent);
+  color: var(--foreground);
+  padding: var(--space-s);
+  margin-block: var(--space-m);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  tab-size: 2;
+
+  code {
+    font-family: inherit;
+    background: transparent;
+  }
+
+  .token.comment {
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+
+  .token.keyword,
+  .token.operator,
+  .token.important,
+  .token.atrule {
+    color: #d73a49;
+  }
+
+  .token.string,
+  .token.char,
+  .token.attr-value,
+  .token.regex,
+  .token.template-string {
+    color: #032f62;
+  }
+
+  .token.number,
+  .token.boolean,
+  .token.constant,
+  .token.property,
+  .token.tag,
+  .token.class-name,
+  .token.builtin {
+    color: #005cc5;
+  }
+
+  .token.function,
+  .token.maybe-class-name {
+    color: #6f42c1;
+  }
+
+  .token.punctuation {
+    color: var(--muted-foreground);
+  }
+
+  .token.selector,
+  .token.attr-name {
+    color: #22863a;
+  }
+
+  .token.important,
+  .token.bold {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .token.italic {
+    font-style: italic;
+  }
+}
+
+[data-theme="dark"] pre.prism-block {
+  .token.keyword,
+  .token.operator,
+  .token.important,
+  .token.atrule {
+    color: #ff7b72;
+  }
+
+  .token.string,
+  .token.char,
+  .token.attr-value,
+  .token.regex,
+  .token.template-string {
+    color: #a5d6ff;
+  }
+
+  .token.number,
+  .token.boolean,
+  .token.constant,
+  .token.property,
+  .token.tag,
+  .token.class-name,
+  .token.builtin {
+    color: #79b8ff;
+  }
+
+  .token.function,
+  .token.maybe-class-name {
+    color: #d2a8ff;
+  }
+
+  .token.selector,
+  .token.attr-name {
+    color: #7ee787;
+  }
+}
