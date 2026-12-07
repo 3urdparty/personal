@@ -1,0 +1,53 @@
+---
+import MetaPage from "@/components/MetaPage.astro"
+import Layout from "@/layouts/Layout.astro"
+import PagefindSearch from "astro-pagefind/components/Search.astro"
+---
+
+<Layout>
+  <MetaPage
+    slot="head"
+    title="Search"
+    description="Search posts, wiki notes, and project logs."
+  />
+  <div data-pagefind-ignore>
+    <header>
+      <h1>Search</h1>
+      <p>Search posts, wiki notes, and project logs.</p>
+    </header>
+    <PagefindSearch />
+  </div>
+</Layout>
+
+<style>
+  header {
+    margin-block-end: var(--space-l);
+
+    h1 {
+      font-size: var(--step-3);
+      line-height: calc(var(--leading-offset) + 1em);
+      font-weight: var(--font-weight-medium);
+    }
+
+    p {
+      margin-block-start: var(--space-2xs);
+      color: var(--muted-foreground);
+    }
+  }
+
+  pagefind-searchbox {
+    --pf-background: var(--background);
+    --pf-border: var(--border);
+    --pf-border-focus: var(--foreground);
+    --pf-border-radius: 0;
+    --pf-text: var(--foreground);
+    --pf-text-secondary: var(--foreground);
+    --pf-text-muted: var(--muted-foreground);
+    --pf-hover: var(--muted);
+    --pf-mark: var(--muted);
+    --pf-font: var(--font-sans);
+    --pf-shadow-lg: none;
+    --pf-shadow-md: none;
+    --pf-shadow-sm: none;
+  }
+</style>
