@@ -2,6 +2,7 @@ import { basename, resolve } from "node:path"
 import type { AstroIntegration } from "astro"
 import { defineConfig } from "astro/config"
 import mdx from "@astrojs/mdx"
+import pagefind from "astro-pagefind"
 import sitemap from "@astrojs/sitemap"
 import { satteri } from "@astrojs/markdown-satteri"
 import tailwindcss from "@tailwindcss/vite"
@@ -85,6 +86,7 @@ export default defineConfig({
   },
   integrations: [
     excalidrawExport(),
+    pagefind(),
     mdx(),
     // Preview builds are review artifacts, not public releases: omit the
     // sitemap entirely so no URL (drafts included) is announced anywhere.
