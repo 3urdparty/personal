@@ -7,6 +7,7 @@ import Layout from "@/layouts/Layout.astro"
 import { Image } from "astro:assets"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import ExpressiveCodeAssets from "@/components/ExpressiveCodeAssets.astro"
 import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { render, type CollectionEntry } from "astro:content"
@@ -22,7 +23,10 @@ export async function getStaticPaths() {
 type Props = { project: CollectionEntry<"project"> }
 
 const { project } = Astro.props
-const { Content, headings } = await render(project)
+const { Content, headings, remarkPluginFrontmatter } = await render(project)
+const hasExpressiveCode = (
+  remarkPluginFrontmatter as { hasExpressiveCode?: boolean }
+).hasExpressiveCode
 const logs = await getProjectLogs(getProjectSlug(project))
 const { title, description, cover, cover_alt, links, stack, status } =
   project.data
@@ -37,6 +41,7 @@ const sections = [
 
 <Layout crumbs={[{ label: title, href: Astro.url.pathname }]}>
   <MetaPage slot="head" title={title} description={description} />
+  {hasExpressiveCode && <ExpressiveCodeAssets slot="head" />}
   {sections[0].headings.length > 0 && (
     <TableOfContents slot="toc" title={title} sections={sections} />
   )}

@@ -1,0 +1,17 @@
+---
+import { ecRenderer } from "@/lib/expressive-code/config"
+
+/**
+ * Base/theme styles and JS modules (copy button, tabindex) for
+ * Expressive Code blocks, included in <head> only on pages whose
+ * rendered content has code blocks — mirroring the Mermaid component
+ * gating via remarkPluginFrontmatter.hasExpressiveCode (#9).
+ */
+const { baseStyles, themeStyles, jsModules } = await ecRenderer
+const css = [baseStyles, themeStyles].filter(Boolean).join("\n")
+---
+
+{css && <style set:html={css} />}
+{jsModules
+    .filter(Boolean)
+    .map((js) => <script is:inline type="module" set:html={js} />)}

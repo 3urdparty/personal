@@ -2,6 +2,7 @@
 import Layout from "@/layouts/Layout.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import ExpressiveCodeAssets from "@/components/ExpressiveCodeAssets.astro"
 import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import MetaPage from "@/components/MetaPage.astro"
@@ -12,7 +13,13 @@ import { render } from "astro:content"
 const entry = await getSubjectBySlug("bjj")
 const title = entry?.data.title.trim() || "Brazilian Jiu-Jitsu"
 const description = entry?.data.description || undefined
-const Content = entry ? (await render(entry)).Content : undefined
+const renderedEntry = entry ? await render(entry) : undefined
+const Content = renderedEntry?.Content
+const hasExpressiveCode = (
+  renderedEntry?.remarkPluginFrontmatter as
+    | { hasExpressiveCode?: boolean }
+    | undefined
+)?.hasExpressiveCode
 ---
 
 <Layout
@@ -20,6 +27,7 @@ const Content = entry ? (await render(entry)).Content : undefined
   crumbs={[{ label: "Brazilian Jiu-Jitsu", href: "/subjects/bjj/" }]}
 >
   <MetaPage slot="head" title={title} description={description} />
+  {hasExpressiveCode && <ExpressiveCodeAssets slot="head" />}
   <article class="bjj-game-index">
     <header>
       <h1>{title}</h1>

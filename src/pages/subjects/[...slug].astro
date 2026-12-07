@@ -2,6 +2,7 @@
 import MetaPage from "@/components/MetaPage.astro"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import ExpressiveCodeAssets from "@/components/ExpressiveCodeAssets.astro"
 import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import GameLinks from "@/components/bjj/GameLinks.astro"
@@ -46,7 +47,10 @@ const overview = isSubjectIndex(entry)
   ? entry
   : await getSubjectBySlug(subjectSlug)
 const notes = isSubjectIndex(entry) ? await getSubjectNotes(subjectSlug) : []
-const { Content, headings } = await render(entry)
+const { Content, headings, remarkPluginFrontmatter } = await render(entry)
+const hasExpressiveCode = (
+  remarkPluginFrontmatter as { hasExpressiveCode?: boolean }
+).hasExpressiveCode
 const bjjMove = entry.data.bjjMove ? getBJJMove(entry.data.bjjMove) : undefined
 const bjjPreview = subjectSlug === "bjj" ? entry.data.bjjPreview : undefined
 const bjjNotePath = entry.filePath?.split("/Wiki/BJJ/").at(-1)
@@ -72,6 +76,7 @@ const crumbs = isSubjectIndex(entry)
 
 <Layout crumbs={crumbs}>
   <MetaPage slot="head" title={title} description={description} />
+  {hasExpressiveCode && <ExpressiveCodeAssets slot="head" />}
   {sections[0].headings.length > 0 && (
     <TableOfContents slot="toc" title={title} sections={sections} />
   )}
