@@ -3,8 +3,6 @@ name: Movement library and browser checks
 on:
   pull_request:
     paths:
-      - "content/subjects/bjj/**"
-      - "content/movements/**"
       - "src/lib/movement/**"
       - "src/components/bjj/**"
       - "src/components/movement/**"

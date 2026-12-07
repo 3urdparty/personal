@@ -20,8 +20,10 @@ import { remarkMermaid } from "./src/plugins/remark-mermaid"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 import { contentRoot } from "./src/lib/content-root"
+import { parsePreviewFlag } from "./src/lib/preview"
 
 const BASE_PATH = process.env.BASE_PATH || "/"
+const PREVIEW = parsePreviewFlag(process.env.PREVIEW)
 
 export default defineConfig({
   site: "https://3urdparty.github.io",
@@ -42,12 +44,18 @@ export default defineConfig({
   },
   integrations: [
     mdx(),
-    sitemap({
-      filter: (page) =>
-        !/\/posts\/[^/]+\/[^/]+\/?$/.test(page) &&
-        !/\/authors\/[^/]+\/?$/.test(page) &&
-        !page.includes("/tags/"),
-    }),
+    // Preview builds are review artifacts, not public releases: omit the
+    // sitemap entirely so no URL (drafts included) is announced anywhere.
+    ...(PREVIEW
+      ? []
+      : [
+          sitemap({
+            filter: (page) =>
+              !/\/posts\/[^/]+\/[^/]+\/?$/.test(page) &&
+              !/\/authors\/[^/]+\/?$/.test(page) &&
+              !page.includes("/tags/"),
+          }),
+        ]),
   ],
   markdown: {
     syntaxHighlight: false,

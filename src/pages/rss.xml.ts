@@ -5,7 +5,9 @@ import rss from "@astrojs/rss"
 import type { APIContext } from "astro"
 
 export async function GET(context: APIContext) {
-  const posts = await getPosts()
+  // Drafts may be rendered in a preview build for review, but they must
+  // never be announced through the feed.
+  const posts = (await getPosts()).filter((post) => !post.data.draft)
   return rss({
     title: SITE.title,
     description: SITE.description,

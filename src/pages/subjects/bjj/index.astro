@@ -6,25 +6,25 @@ import GameMap from "@/components/bjj/GameMap.astro"
 import { getSubjectBySlug } from "@/data/subject"
 import { withBase } from "@/utils/path"
 import { render } from "astro:content"
-const entry = (await getSubjectBySlug("bjj"))!
-const { Content } = await render(entry)
+const entry = await getSubjectBySlug("bjj")
+const title = entry?.data.title.trim() || "Brazilian Jiu-Jitsu"
+const description = entry?.data.description || undefined
+const Content = entry ? (await render(entry)).Content : undefined
 ---
 
 <Layout
   wide
   crumbs={[{ label: "Brazilian Jiu-Jitsu", href: "/subjects/bjj/" }]}
 >
-  <MetaPage
-    slot="head"
-    title={entry.data.title}
-    description={entry.data.description}
-  />
+  <MetaPage slot="head" title={title} description={description} />
   <article class="bjj-game-index">
     <header>
-      <h1>{entry.data.title}</h1>
-      <prose-content>
-        <Content components={{ AttachmentVideo }} />
-      </prose-content>
+      <h1>{title}</h1>
+      {Content && (
+        <prose-content>
+          <Content components={{ AttachmentVideo }} />
+        </prose-content>
+      )}
     </header>
     <GameMap />
     <nav class="bjj-map-links" aria-label="BJJ resources">

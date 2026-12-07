@@ -1,10 +1,12 @@
 ---
 import MetaPage from "@/components/MetaPage.astro"
 import SubjectCard from "@/components/SubjectCard.astro"
-import { getAllSubjects } from "@/data/subject"
+import { getAllSubjects, getSubjectSlug } from "@/data/subject"
 import Layout from "@/layouts/Layout.astro"
+import { withBase } from "@/utils/path"
 
 const subjects = await getAllSubjects()
+const hasBjj = subjects.some((entry) => getSubjectSlug(entry) === "bjj")
 ---
 
 <Layout>
@@ -21,6 +23,13 @@ const subjects = await getAllSubjects()
     {subjects.map((subject) => (
       <SubjectCard entry={subject} />
     ))}
+    {!hasBjj && (
+      <SubjectCard
+        title="Brazilian Jiu-Jitsu"
+        href={withBase("/subjects/bjj/")}
+        description="Notes, positions and movement studies from my BJJ practice."
+      />
+    )}
   </ul>
 </Layout>
 

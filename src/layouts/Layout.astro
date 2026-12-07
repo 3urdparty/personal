@@ -20,6 +20,7 @@ import Footer from "@/components/Footer.astro"
 import MetaHead from "@/components/MetaHead.astro"
 import Sidebar from "@/components/Sidebar.astro"
 import { SITE } from "@/consts"
+import { isDraftPreviewBuild } from "@/lib/preview"
 
 type Props = { crumbs?: { label: string; href: string }[]; wide?: boolean }
 
@@ -31,6 +32,14 @@ const { crumbs, wide = false } = Astro.props
     <slot name="head" />
   </MetaHead>
   <body>
+    {
+      isDraftPreviewBuild && (
+        <p class="draft-preview-banner" role="note">
+          Draft preview build — unpublished drafts are included. Do not
+          deploy this build publicly.
+        </p>
+      )
+    }
     <page-grid class:list={{ "wide-content": wide }}>
       <page-header>
         <page-nav>
@@ -57,6 +66,17 @@ const { crumbs, wide = false } = Astro.props
 </html>
 
 <style>
+  .draft-preview-banner {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-s);
+    background: var(--muted);
+    color: var(--foreground);
+    border-block-end: 1px solid var(--border);
+    font-size: var(--step--1);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+  }
+
   .wide-content page-content {
     grid-column: 3 / -1;
     @media (width < 64rem) {

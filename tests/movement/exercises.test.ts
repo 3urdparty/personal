@@ -11,7 +11,8 @@ import { sampleMovement, anchorPosition } from "../../src/lib/movement/motion"
 const raw = JSON.parse(
   readFileSync(
     resolve(
-      process.env.CONTENT_ROOT ?? resolve(import.meta.dir, "../../src/content"),
+      process.env.CONTENT_ROOT ??
+        resolve(import.meta.dir, "../../.vault-content"),
       "Movements/push-up.movement",
     ),
     "utf8",
@@ -36,9 +37,9 @@ test("push-up has planted hands and toes, bounded joints, and a complete repetit
   expect(finish.actors.red.root.position[1]).toBeGreaterThan(
     bottom.actors.red.root.position[1],
   )
-  expect(
-    start.actors.red.root.position[1],
-  ).toBeGreaterThan(bottom.actors.red.root.position[1])
+  expect(start.actors.red.root.position[1]).toBeGreaterThan(
+    bottom.actors.red.root.position[1],
+  )
   for (let time = 0; time <= 8; time += 0.05) {
     const s = sampleMovement(movement, time)
     expect(s.diagnostics).toEqual([])

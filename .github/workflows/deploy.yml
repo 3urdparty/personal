@@ -66,6 +66,9 @@ jobs:
       - name: Build Astro site
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # The published build must never include drafts (see
+          # src/lib/preview.ts). Preview builds are artifacts only.
+          PREVIEW: "false"
         run: >-
           bunx astro build
           --site "${{ steps.pages.outputs.origin }}"

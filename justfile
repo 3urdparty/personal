@@ -22,6 +22,10 @@ check:
 build:
     @bun run build
 
+# Build a local draft preview (includes `draft: true` entries; do not deploy).
+build-preview:
+    @bun run build:preview
+
 # Start the local site with Bun.
 dev:
     @bun run dev
