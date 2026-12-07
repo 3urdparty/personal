@@ -31,3 +31,9 @@ sitemap; drafts are also kept out of the RSS feed. Never set `PREVIEW`
 for the GitHub Pages deploy — `deploy.yml` builds with it explicitly off.
 Pull requests get a preview build uploaded as a short-lived workflow
 artifact (see `.github/workflows/preview.yml`), which is not deployed.
+
+Projects follow a related rule: a project is listed only when it is
+explicitly public — `private: false` or `draft: false` — and neither flag
+marks it hidden. This covers both the local vault (`private:`) and the
+vault checkout used in CI (`draft:`), which have diverged; e.g. Arach9 is
+`private: false` locally and `draft: false` in CI.

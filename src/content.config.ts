@@ -76,7 +76,10 @@ const project = defineCollection({
       title: z.string().default(""),
       description: z.string().default(""),
       ignore: z.boolean().default(false),
-      private: z.boolean().default(true),
+      // No defaults: visibility is decided by isProjectVisible, which
+      // needs to distinguish "not specified" from an explicit flag.
+      private: z.boolean().optional(),
+      draft: z.boolean().optional(),
       cover: image().nullable().optional(),
       cover_alt: z.string().optional(),
       links: z

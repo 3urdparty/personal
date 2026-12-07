@@ -1,4 +1,5 @@
 import { getAllProjectLogs, getProjectSlugFromLog } from "@/data/post"
+import { isProjectVisible } from "@/lib/preview"
 import { withBase } from "@/utils/path"
 import { getCollection, type CollectionEntry } from "astro:content"
 
@@ -15,12 +16,8 @@ export function getProjectHref(project: CollectionEntry<"project">): string {
 }
 
 export async function getAllProjects(): Promise<CollectionEntry<"project">[]> {
-  const projects = await getCollection(
-    "project",
-    ({ data }) =>
-      Boolean(data.title.trim()) &&
-      !data.ignore &&
-      data.private === false,
+  const projects = await getCollection("project", ({ data }) =>
+    isProjectVisible(data),
   )
   return projects.sort(
     (a, b) =>
