@@ -7,6 +7,7 @@ import Layout from "@/layouts/Layout.astro"
 import { Image } from "astro:assets"
 import AttachmentPdf from "@/components/AttachmentPdf.astro"
 import ExcalidrawDiagram from "@/components/ExcalidrawDiagram.astro"
+import { YouTube } from "astro-embed"
 import AttachmentVideo from "@/components/AttachmentVideo.astro"
 import { render, type CollectionEntry } from "astro:content"
 
@@ -62,7 +63,9 @@ const sections = [
       <Image src={cover} alt={cover_alt ?? title} width={1200} height={630} />
     )}
     <prose-content>
-      <Content components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram }} />
+      <Content
+        components={{ AttachmentVideo, AttachmentPdf, ExcalidrawDiagram, YouTube }}
+      />
     </prose-content>
   </article>
   {logs.length > 0 && (

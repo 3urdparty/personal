@@ -20,6 +20,7 @@ import { rehypeTableScroll } from "./src/plugins/rehype-table-scroll"
 import { bjjNoteLinks } from "./src/plugins/bjj-note-links"
 import { remarkMermaid } from "./src/plugins/remark-mermaid"
 import { remarkPrism } from "./src/plugins/remark-prism"
+import { remarkYouTube } from "./src/plugins/remark-youtube"
 import { remarkObsidianAttachments } from "./src/plugins/remark-obsidian-attachments"
 import { remarkReadingTime } from "./src/plugins/remark-reading-time"
 import { contentRoot } from "./src/lib/content-root"
@@ -109,6 +110,7 @@ export default defineConfig({
         remarkObsidianAttachments,
         remarkMermaid,
         remarkPrism,
+        remarkYouTube,
         remarkReadingTime,
         calloutDirective,
         inlineExpressiveCode,
