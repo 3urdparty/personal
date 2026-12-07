@@ -72,6 +72,41 @@ export default defineConfig({
   base: BASE_PATH,
   compressHTML: true,
   prefetch: { prefetchAll: true },
+  // Content Security Policy delivered via <meta> (GitHub Pages cannot
+  // set response headers), with Astro-generated hashes for the inline
+  // scripts/styles it emits (#11). script-src/style-src resources are
+  // merged into Astro's generated directives alongside those hashes:
+  // jsDelivr (runtime Mermaid), gc.zgo.at (GoatCounter via Partytown),
+  // giscus.app (comments client). style-src allows inline style
+  // attributes (Expressive Code token colors) via 'unsafe-inline'.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: blob: https://i.ytimg.com https://avatars.githubusercontent.com https://*.goatcounter.com",
+        "media-src 'self' blob:",
+        "font-src 'self'",
+        "connect-src 'self' https://gc.zgo.at https://*.goatcounter.com https://cdn.jsdelivr.net",
+        "frame-src 'self' https://giscus.app https://www.youtube-nocookie.com https://www.youtube.com",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "manifest-src 'self'",
+      ],
+      scriptDirective: {
+        resources: [
+          "'self'",
+          "https://cdn.jsdelivr.net",
+          "https://gc.zgo.at",
+          "https://giscus.app",
+        ],
+      },
+      styleDirective: {
+        resources: ["'self'", "'unsafe-inline'"],
+      },
+    },
+  },
   server: { host: "127.0.0.1", port: 4321 },
   vite: {
     plugins: [tailwindcss()],
