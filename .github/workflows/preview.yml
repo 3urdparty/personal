@@ -46,6 +46,9 @@ jobs:
       - name: Test draft preview logic
         run: bun run test:preview
 
+      - name: Test content helpers
+        run: bun run test:content
+
       - name: Build Astro site with drafts
         env:
           PREVIEW: "1"
